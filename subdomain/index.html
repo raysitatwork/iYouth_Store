@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>iYouth Store — Apna Business Opportunity | Gram Panchayat Retail Store</title>
+<meta name="description" content="iYouth Store — youth aur family ke daily products ka modern retail store. Basic Store ₹3.5 Lakh, Standard Store ₹5 Lakh. Apne Gram Panchayat mein apply karein.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛍️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0f2647;
+  --navy-soft:#1c3a63;
+  --sky:#2596e6;
+  --sky-deep:#1478c2;
+  --sky-tint:#eaf5fd;
+  --bg:#ffffff;
+  --bg-alt:#f5faff;
+  --ink:#132133;
+  --ink-soft:#4a5568;
+  --line:#dfe8f2;
+  --white:#ffffff;
+  --radius:14px;
+  padding-top: env(safe-area-inset-top,0px);
+  padding-bottom: env(safe-area-inset-bottom,0px);
+  box-sizing:border-box;
+}
+html{scroll-behavior:smooth; scroll-padding-top: calc(78px + env(safe-area-inset-top,0px));}
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:'Manrope',system-ui,-apple-system,Segoe UI,sans-serif;
+  line-height:1.6; -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+h1,h2,h3,.disp{font-family:'Poppins',system-ui,sans-serif; color:var(--navy); margin:0; font-weight:700;}
+p{color:var(--ink-soft); margin:0;}
+a{color:inherit; text-decoration:none;}
+img{max-width:100%; display:block;}
+.wrap{max-width:1180px; margin:0 auto; padding:0 22px;}
+section{padding:84px 0;}
+.eyebrow{color:var(--sky-deep); font-weight:700; font-size:.95rem; letter-spacing:.02em; margin-bottom:10px; display:block;}
+.lede{font-size:1.08rem; max-width:640px; margin-top:14px;}
+.center{text-align:center; margin-left:auto; margin-right:auto;}
+.apply_now_btn{margin-top:10px;}
+/* NAVBAR */
+header.nav{
+  position:sticky; top:0; z-index:100; background:rgba(255,255,255,.92); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line); padding-top:env(safe-area-inset-top,0px);
+  transition:box-shadow .25s ease;
+}
+header.nav.scrolled{box-shadow:0 6px 24px rgba(15,38,71,.08);}
+.navrow{display:flex; align-items:center; justify-content:space-between; height:68px;}
+.brand{display:flex; align-items:center; gap:10px;}
+.brand img{height:60px; width:auto;}
+.brand span{font-family:'Poppins',sans-serif; font-weight:700; color:var(--navy); font-size:1.05rem;}
+.navlinks{display:flex; gap:28px; align-items:center;}
+.navlinks a{font-size:.95rem; font-weight:600; color:var(--ink); opacity:.8;}
+.navlinks a:hover{opacity:1; color:var(--sky-deep);}
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  padding:13px 26px; border-radius:10px; font-weight:700; font-size:.96rem;
+  border:1.5px solid transparent; cursor:pointer; transition:transform .15s ease, box-shadow .15s ease;
+}
+.btn-primary{background:var(--sky); color:#fff; box-shadow:0 10px 24px rgba(37,150,230,.28);}
+.btn-primary:hover{transform:translateY(-2px); box-shadow:0 14px 28px rgba(37,150,230,.36);}
+.btn-outline{background:transparent; border-color:var(--navy); color:var(--navy);}
+:root[data-theme="dark"] .btn-outline{border-color:#fff; color:#fff;}
+.btn-outline:hover{background:var(--navy); color:#fff;}
+.navcta{display:flex; gap:12px;}
+.hamburger{display:none; background:none; border:0; cursor:pointer; padding:8px;}
+.hamburger span{display:block; width:24px; height:2px; background:var(--navy); margin:5px 0; border-radius:2px;}
+.langtoggle{display:flex; border:1.5px solid var(--line); border-radius:8px; overflow:hidden; margin-right:4px;}
+.langtoggle button{border:0; background:#fff; color:var(--navy); font-weight:700; font-size:.82rem; padding:8px 13px; cursor:pointer;}
+.langtoggle button.active{background:var(--sky); color:#fff;}
+@media (max-width:680px){.langtoggle button{padding:7px 10px; font-size:.78rem;}}
+
+/* HERO */
+.hero{
+  padding:64px 0 70px; background:
+  radial-gradient(1100px 480px at 82% -10%, var(--sky-tint), transparent 60%), var(--bg);
+}
+.hero-grid{display:grid; grid-template-columns:1.15fr .85fr; gap:56px; align-items:center;}
+.hero h1{font-size:clamp(2.1rem,4vw,3.1rem); line-height:1.16;}
+.hero .lede{font-size:1.12rem;}
+.hero-cta{display:flex; gap:14px; margin-top:30px; flex-wrap:wrap;}
+.hero-price{display:flex; gap:16px; margin-top:34px; flex-wrap:wrap;}
+.pricepill{background:var(--white); border:1.5px solid var(--line); border-radius:12px; padding:14px 20px;}
+.pricepill b{display:block; color:var(--navy); font-family:'Poppins',sans-serif; font-size:1.15rem;}
+.pricepill small{color:var(--ink-soft); font-size:.82rem;}
+.hero-visual{
+  background:linear-gradient(160deg,var(--navy),var(--navy-soft)); border-radius:20px; padding:34px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; min-height:320px;
+}
+.hero-visual img{height:120px; width:auto; filter:drop-shadow(0 12px 18px rgba(0,0,0,.35)); background:#fff; border-radius:16px; padding:14px;}
+.hero-visual .tag{color:#cfe6fb; font-weight:600; text-align:center; font-size:.98rem;}
+
+/* SECTIONS GENERIC */
+.section-alt{background:var(--bg-alt);}
+.head{max-width:680px; margin-bottom:44px;}
+
+/* FLOW */
+.flow{display:flex; flex-direction:column; gap:0; max-width:420px; margin:36px auto 0;}
+.flow .node{background:var(--white); border:1.5px solid var(--line); border-radius:12px; padding:14px 18px; font-weight:700; color:var(--navy); text-align:center;}
+.flow .arrow{text-align:center; color:var(--sky-deep); font-size:1.3rem; padding:6px 0;}
+
+/* GRID CARDS */
+.cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:20px; margin-top:20px;}
+.card{background:var(--white); border:1.5px solid var(--line); border-radius:var(--radius); padding:26px; transition:transform .15s ease, box-shadow .15s ease;}
+.card:hover{transform:translateY(-4px); box-shadow:0 16px 30px rgba(15,38,71,.08);}
+.card .ic{font-size:1.9rem; margin-bottom:12px;}
+.card h3{font-size:1.05rem; margin-bottom:8px;}
+.card p{font-size:.93rem;}
+
+/* INVESTMENT */
+.plans{display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:30px;}
+.plan{background:var(--white); border:2px solid var(--line); border-radius:18px; padding:34px; position:relative;}
+.plan.featured{border-color:var(--sky); box-shadow:0 18px 40px rgba(37,150,230,.14);}
+.plan .badge{position:absolute; top:-13px; right:28px; background:var(--sky); color:#fff; font-size:.75rem; font-weight:700; padding:5px 12px; border-radius:20px;}
+.plan h3{font-size:1.2rem;}
+.plan .amt{font-family:'Poppins',sans-serif; font-size:2.1rem; color:var(--navy); margin:10px 0 18px;}
+.plan ul{list-style:none; padding:0; margin:0 0 22px; display:flex; flex-direction:column; gap:11px;}
+.plan li{font-size:.94rem; color:var(--ink-soft); padding-left:24px; position:relative;}
+.plan li:before{content:"✓"; position:absolute; left:0; color:var(--sky-deep); font-weight:700;}
+.note-box{background:var(--sky-tint); border:1px solid var(--line); border-radius:12px; padding:18px 22px; margin-top:28px; font-size:.92rem; color:var(--ink-soft);}
+.disclaimer{background:var(--white); border:1.5px dashed var(--line); border-radius:12px; padding:20px 24px; margin-top:26px; font-size:.88rem; color:var(--ink-soft);}
+.disclaimer b{color:var(--navy);}
+
+/* MARGIN */
+.margin-box{display:grid; grid-template-columns:1fr 1fr; gap:34px; align-items:center; margin-top:10px;}
+.stat{background:linear-gradient(160deg,var(--navy),var(--navy-soft)); border-radius:18px; padding:38px; text-align:center;}
+.stat b{font-family:'Poppins',sans-serif; font-size:2.6rem; color:#fff; display:block;}
+.stat span{color:#cfe6fb; font-size:.92rem;}
+.factorlist{list-style:none; padding:0; margin:16px 0 0; display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.factorlist li{font-size:.9rem; color:var(--ink-soft); padding-left:20px; position:relative;}
+.factorlist li:before{content:"•"; color:var(--sky-deep); position:absolute; left:0; font-weight:700;}
+
+/* TERRITORY / RISK */
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:44px; align-items:start;}
+.riskcards{display:flex; flex-direction:column; gap:14px; margin-top:22px;}
+.riskcard{background:var(--white); border:1.5px solid var(--line); border-radius:12px; padding:16px 20px; display:flex; gap:14px; align-items:flex-start;}
+.riskcard .dot{width:8px; height:8px; border-radius:50%; background:var(--sky); margin-top:8px; flex:none;}
+.riskcard b{color:var(--navy); font-size:.95rem;}
+.riskcard span{font-size:.88rem; color:var(--ink-soft); display:block; margin-top:2px;}
+
+/* STEPS */
+.steps{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-top:38px; position:relative;}
+.step{background:var(--white); border:1.5px solid var(--line); border-radius:14px; padding:26px 20px; text-align:left;}
+.step .num{font-family:'Poppins',sans-serif; font-weight:800; font-size:1.6rem; color:var(--sky); margin-bottom:10px;}
+.step h3{font-size:1rem; margin-bottom:6px;}
+.step p{font-size:.88rem;}
+
+/* SOCIAL PROOF */
+.proof-marquee{
+  width:100%;
+  overflow:hidden;
+  margin-top:30px;
+  position:relative;
+  border-radius:18px;
+}
+.proof-track{
+  display:flex;
+  width:max-content;
+  gap:20px;
+  animation:proofScroll 12s linear infinite;
+  will-change:transform;
+}
+.proof-slide{
+  flex:0 0 auto;
+  width:clamp(280px, 31vw, 440px);
+  /*aspect-ratio:4/3;*/
+  border-radius:16px;
+  overflow:hidden;
+  background:var(--bg-alt);
+  border:1px solid var(--line);
+}
+.proof-slide img{
+  width:100%;
+  height:100%;
+  display:block;
+  object-fit:cover;
+}
+@keyframes proofScroll{
+  from{transform:translateX(0);}
+  to{transform:translateX(calc(-50% - 10px));}
+}
+@media (prefers-reduced-motion: reduce){
+  .proof-track{animation:none;}
+}
+
+
+/* FAQ IMAGE */
+.faq-image-wrap{
+  width:100%;
+  margin:28px auto 36px;
+  display:flex;
+  justify-content:center;
+}
+.faq-image{
+  width:100%;
+  max-width:950px;
+  height:auto;
+  display:block;
+  border-radius:18px;
+  box-shadow:0 10px 30px rgba(15,38,71,.12);
+}
+@media (max-width:680px){
+  .faq-image-wrap{
+    margin:20px auto 28px;
+  }
+  .faq-image{
+    border-radius:12px;
+  }
+}
+
+/* FAQ */
+.faq{max-width:760px; margin:36px auto 0; display:flex; flex-direction:column; gap:12px;}
+.faq-item{background:var(--white); border:1.5px solid var(--line); border-radius:12px; overflow:hidden;}
+.faq-item summary{list-style:none; cursor:pointer; padding:18px 22px; font-weight:700; color:var(--navy); display:flex; justify-content:space-between; align-items:center; gap:14px; font-size:.98rem;}
+.faq-item summary::-webkit-details-marker{display:none;}
+.faq-item summary:after{content:"+"; font-size:1.4rem; color:var(--sky-deep); flex:none; transition:transform .2s ease;}
+.faq-item[open] summary:after{transform:rotate(45deg);}
+.faq-item .ans{padding:0 22px 20px; font-size:.93rem; color:var(--ink-soft);}
+
+/* FORM */
+.applywrap{background:linear-gradient(160deg,var(--navy),var(--navy-soft)); border-radius:22px; padding:50px; display:grid; grid-template-columns:.9fr 1.1fr; gap:46px;}
+.applywrap .left h2{color:#fff;}
+.applywrap .left p{color:#cfe6fb; margin-top:12px;}
+.contactline{display:flex; align-items:center; gap:10px; margin-top:18px; color:#e7f2fb; font-size:.92rem; font-weight:600;}
+form{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+form .full{grid-column:1/-1;}
+label{display:block; font-size:.82rem; font-weight:700; color:#0f2647; margin-bottom:6px;}
+input,select,textarea{
+  width:100%; padding:12px 14px; border-radius:10px; border:1.5px solid var(--line);
+  font-family:inherit; font-size:.94rem; background:#fff; color:#0f2647;
+}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--sky); outline-offset:1px; border-color:var(--sky);}
+.formcard{background:#fff; border-radius:16px; padding:28px;}
+.formcard .btn-primary{width:100%; margin-top:6px;}
+
+/* FOOTER */
+footer{background:var(--navy); color:#cfe6fb; padding:60px 0 30px;}
+.foot-grid{display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:40px;}
+.foot-brand{display:flex; align-items:center; gap:10px; margin-bottom:12px;}
+.foot-brand img{height:60px; background:#fff; border-radius:8px; padding:4px;}
+.foot-brand span{font-family:'Poppins',sans-serif; font-weight:700; color:#fff;}
+footer h4{color:#fff; font-size:.92rem; margin-bottom:14px;}
+footer a{display:block; color:#cfe6fb; font-size:.9rem; margin-bottom:9px; opacity:.85;}
+footer a:hover{opacity:1;}
+.foot-bottom{border-top:1px solid rgba(255,255,255,.12); margin-top:40px; padding-top:22px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:.82rem; color:#a9c3db;}
+
+/* WHATSAPP FLOAT */
+.wa-float{
+  position:fixed; right:20px; bottom:calc(20px + env(safe-area-inset-bottom,0px)); z-index:120;
+  width:58px; height:58px; border-radius:50%; background:#25D366; display:flex; align-items:center; justify-content:center;
+  box-shadow:0 10px 26px rgba(0,0,0,.25); transition:transform .15s ease;
+}
+.wa-float:hover{transform:scale(1.08);}
+.wa-float svg{width:30px; height:30px;}
+
+/* MOBILE STICKY CTA */
+.sticky-cta{
+  position:fixed; left:0; right:0; bottom:0; z-index:110; display:none;
+  background:#fff; border-top:1px solid var(--line); padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));
+  gap:10px;
+}
+.sticky-cta a{flex:1; text-align:center; padding:13px 10px; border-radius:10px; font-weight:700; font-size:.92rem;}
+
+@media (prefers-reduced-motion: reduce){*{transition:none !important; animation:none !important;}}
+
+/* RESPONSIVE */
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:1fr;}
+  .two-col{grid-template-columns:1fr;}
+  .margin-box{grid-template-columns:1fr;}
+  .steps{grid-template-columns:1fr 1fr;}
+  .plans{grid-template-columns:1fr;}
+  .applywrap{grid-template-columns:1fr; padding:32px 22px;}
+  form{grid-template-columns:1fr;}
+  .proofgrid{grid-template-columns:1fr 1fr;}
+  .foot-grid{grid-template-columns:1fr 1fr;}
+}
+@media (max-width:680px){
+  .navlinks{display:none;}
+  .hamburger{display:block;}
+  .navcta .btn-outline{display:none;}
+  section{padding:56px 0;}
+  .steps{grid-template-columns:1fr;}
+  .proofgrid{grid-template-columns:1fr;}
+  .foot-grid{grid-template-columns:1fr;}
+  .sticky-cta{display:flex;}
+  body{padding-bottom:72px;}
+  .factorlist{grid-template-columns:1fr;}
+}
+/* mobile nav panel */
+.mobilenav{
+  position:fixed; inset:0; background:rgba(15,38,71,.5); z-index:150; display:none;
+}
+.mobilenav.open{display:block;}
+.mobilenav-panel{
+  position:absolute; top:0; right:0; width:78%; max-width:320px; height:100%; background:#fff;
+  padding:24px; padding-top:calc(24px + env(safe-area-inset-top,0px)); display:flex; flex-direction:column; gap:20px;
+}
+.mobilenav-panel a{font-weight:700; color:var(--navy); font-size:1.02rem;}
+.mobilenav-close{align-self:flex-end; background:none; border:0; font-size:1.6rem; color:var(--navy); cursor:pointer;}
+
+/* GALLERY */
+.gallery-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:18px;
+  margin-top:30px;
+}
+
+.gallery-item{
+  position:relative;
+  overflow:hidden;
+  border-radius:16px;
+  background:var(--bg-alt);
+  border:1px solid var(--line);
+  aspect-ratio:4/3;
+  cursor:pointer;
+}
+
+.gallery-item img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transition:transform .35s ease;
+}
+
+.gallery-item:hover img{
+  transform:scale(1.06);
+}
+
+/* Optional overlay */
+.gallery-item::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:rgba(15,38,71,.45);
+  color:#fff;
+  font-weight:700;
+  font-size:.9rem;
+  opacity:0;
+  transition:opacity .25s ease;
+}
+
+.gallery-item:hover::after{
+  opacity:1;
+}
+
+/* Tablet */
+@media (max-width:980px){
+  .gallery-grid{
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+  }
+}
+
+/* Mobile */
+@media (max-width:680px){
+  .gallery-grid{
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+  }
+
+  .gallery-item{
+    border-radius:12px;
+  }
+
+  .gallery-item::after{
+    display:none;
+  }
+}
+</style>
+
+
+</head>
+<body>
+
+<header class="nav" id="navbar">
+  <div class="wrap navrow">
+    <a class="brand" href="#home">
+           <img src="images/iyouthstore_logo.jpg" alt="iYouth Store Logo"> 
+    
+    </a>
+    <nav class="navlinks">
+      <a href="#about" data-i18n="nav_about">About</a>
+      <a href="#model" data-i18n="nav_model">Business Model</a>
+      <a href="#investment" data-i18n="nav_investment">Investment</a>
+      <a href="#products" data-i18n="nav_products">Products</a>
+      <a href="#process" data-i18n="nav_process">How It Works</a>
+      <a href="#faq" data-i18n="nav_faq">FAQ</a>
+      <a href="tel:+917509066690" data-i18n="nav_contact">Contact</a>
+    </nav>
+    <div class="navcta">
+      <div class="langtoggle" role="group" aria-label="Language">
+        <button type="button" data-lang-btn="en" class="active">EN</button>
+        <button type="button" data-lang-btn="hi">हिं</button>
+      </div>
+      <a class="btn btn-outline" href="https://iyouthstore.in/shops/create" data-i18n="nav_apply">Apply Now</a>
+      <button class="hamburger" id="hamBtn" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobilenav" id="mobileNav">
+  <div class="mobilenav-panel">
+    <button class="mobilenav-close" id="mobileClose" aria-label="Close menu">&times;</button>
+    <a href="#about" data-i18n="nav_about">About</a>
+    <a href="#model" data-i18n="nav_model">Business Model</a>
+    <a href="#investment" data-i18n="nav_investment">Investment</a>
+    <a href="#products" data-i18n="nav_products">Products</a>
+    <a href="#process" data-i18n="nav_process">How It Works</a>
+    <a href="#faq" data-i18n="nav_faq">FAQ</a>
+    <a href="https://iyouthstore.in/shops/create" class="btn btn-primary" style="width:fit-content;" data-i18n="nav_apply">Apply Now</a>
+  </div>
+</div>
+
+<main id="home">
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow" data-i18n="hero_eyebrow">Local Retail Business Opportunity</span>
+      <h1 data-i18n="hero_h1">Apne Gram Panchayat Mein Shuru Kijiye iYouth Store</h1>
+      <p class="lede" data-i18n="hero_lede">Yuvaon ki daily needs ke products ka modern retail store — local market ke customers ke liye. Mobile accessories se lekar fashion tak, sab ek chhat ke neeche.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="https://iyouthstore.in/shops/create" data-i18n="nav_apply">Apply Now</a>
+        <a class="btn btn-outline" href="https://wa.me/917509066690?text=Hello%20iYouth%20Store%20Team%2C%20mujhe%20iYouth%20Store%20ke%20business%20opportunity%20ke%20baare%20mein%20jankari%20chahiye." target="_blank" rel="noopener" data-i18n="hero_wa_btn">WhatsApp Us</a>
+      </div>
+      <div class="hero-price">
+        <div class="pricepill"><b>₹3.5 Lakh</b><small data-i18n="hero_basic_label">Basic Store</small></div>
+        <div class="pricepill"><b>₹5 Lakh</b><small data-i18n="hero_standard_label">Standard Store</small></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+              <img src="images/iyouthstore_logo.jpg" alt="iYouth Store Logo"> 
+    
+      <span class="tag" data-i18n="hero_visual_tag">One Store. Multiple Youth Needs.</span>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow" data-i18n="about_eyebrow">What Is iYouth Store</span>
+      <h2 data-i18n="about_h2">Ek Store, Youth Ki Har Zaroorat</h2>
+      <p class="lede" data-i18n="about_lede">iYouth Store ek modern local retail store hai jo youth aur family ke everyday products ko ek jagah laata hai — mobile accessories, gadgets, fashion, footwear, stationery aur printing services tak. Maqsad simple hai: modern shopping convenience ko local markets aur Gram Panchayats ke kareeb lana.</p>
+       <a href="https://iyouthstore.in/" class="btn btn-primary apply_now_btn" style="width:fit-content;" data-i18n="visit_website">Visit Website</a>
+    </div>
+  </div>
+</section>
+
+<section class="section-alt" id="model">
+  <div class="wrap">
+    <div class="head center">
+      <span class="eyebrow" data-i18n="model_eyebrow">Business Model</span>
+      <h2 data-i18n="model_h2">Yeh Business Kaise Kaam Karta Hai</h2>
+    </div>
+    <div class="flow">
+      <div class="node" data-i18n="flow1">Company / iYouth Store</div>
+      <div class="arrow">↓</div>
+      <div class="node" data-i18n="flow2">Store Setup + Product Range + Business Support</div>
+      <div class="arrow">↓</div>
+      <div class="node" data-i18n="flow3">Local iYouth Store</div>
+      <div class="arrow">↓</div>
+      <div class="node" data-i18n="flow4">Local Customers</div>
+      <div class="arrow">↓</div>
+      <div class="node" data-i18n="flow5">Retail Sales</div>
+      <div class="arrow">↓</div>
+      <div class="node" data-i18n="flow6">Gross Product Margin</div>
+      <div class="arrow">↓</div>
+      <div class="node" data-i18n="flow7">Business Growth &amp; Reinvestment</div>
+    </div>
+  </div>
+</section>
+
+<section id="investment">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow" data-i18n="inv_eyebrow">Investment</span>
+      <h2 data-i18n="inv_h2">Apne Budget Ke Hisaab Se Store Chuniye</h2>
+    </div>
+    <div class="plans">
+      <div class="plan">
+        <h3 data-i18n="plan_basic_title">Basic Store</h3>
+        <div class="amt">₹3.5 Lakh</div>
+        <ul>
+          <li data-i18n="plan_li1">Compact store format</li>
+          <li data-i18n="plan_li2">Core product categories</li>
+          <li data-i18n="plan_li3">Local territory placement</li>
+          <li data-i18n="plan_li4">Business guidance support</li>
+        </ul>
+        <a class="btn btn-outline" style="width:100%;" href="https://iyouthstore.in/shops/create" data-i18n="plan_basic_btn">Enquire About Basic Store</a>
+      </div>
+      <div class="plan featured">
+        <span class="badge" data-i18n="plan_badge">Popular</span>
+        <h3 data-i18n="plan_standard_title">Standard Store</h3>
+        <div class="amt">₹5 Lakh</div>
+        <ul>
+          <li data-i18n="plan_li1s">Larger store format</li>
+          <li data-i18n="plan_li2s">Extended product range</li>
+          <li data-i18n="plan_li3">Local territory placement</li>
+          <li data-i18n="plan_li4">Business guidance support</li>
+        </ul>
+        <a class="btn btn-primary" style="width:100%;" href="https://iyouthstore.in/shops/create" data-i18n="plan_standard_btn">Enquire About Standard Store</a>
+      </div>
+    </div>
+    <p class="note-box" data-i18n="inv_note">Package details will be confirmed during the application and verification process.</p>
+    <div class="disclaimer" data-i18n="disclaimer"><b>Important:</b> Investment, product margins, business results and applicable support may vary based on product category, sales volume, location, operating expenses, inventory management and applicable company policies. The information on this page should not be interpreted as a guaranteed income or profit promise.</div>
+  </div>
+</section>
+
+<section class="section-alt" id="margin">
+  <div class="wrap">
+    <div class="margin-box">
+      <div class="stat">
+        <b>50–70%</b>
+        <span data-i18n="margin_stat_label">Gross Product Margin on selected categories</span>
+      </div>
+      <div>
+        <span class="eyebrow" data-i18n="margin_eyebrow">Margin, Not a Profit Promise</span>
+        <h2 data-i18n="margin_h2">Gross Margin ≠ Net Profit</h2>
+        <p class="lede" data-i18n="margin_lede">50–70% gross margin ek product-level margin hai, guaranteed profit nahi. Actual business earnings kai factors par depend karte hain:</p>
+        <ul class="factorlist">
+          <li data-i18n="f1">Product mix</li><li data-i18n="f2">Selling price</li>
+          <li data-i18n="f3">Sales volume</li><li data-i18n="f4">Customer demand</li>
+          <li data-i18n="f5">Operating expenses</li><li data-i18n="f6">Inventory management</li>
+          <li data-i18n="f7">Location</li><li data-i18n="f8">Business execution</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="territory">
+  <div class="wrap two-col">
+    <div>
+      <span class="eyebrow" data-i18n="terr_eyebrow">Territory Model</span>
+      <h2 data-i18n="terr_h2">1 Gram Panchayat → 1 iYouth Store</h2>
+      <p class="lede" data-i18n="terr_lede">iYouth Store ek defined local territory model par kaam karta hai — subject to company policy, availability aur approval. Yeh ek business-structure advantage hai, competition ki guaranteed anuposthiti nahi.</p>
+    </div>
+    <div>
+      <span class="eyebrow" data-i18n="risk_eyebrow">Business Risk Ko Kaise Manage Kiya Jata Hai?</span>
+      <div class="riskcards">
+        <div class="riskcard"><span class="dot"></span><div><b data-i18n="risk1_t">Defined Local Territory</b><span data-i18n="risk1_d">Structured territory placement</span></div></div>
+        <div class="riskcard"><span class="dot"></span><div><b data-i18n="risk2_t">Product Diversification</b><span data-i18n="risk2_d">Multiple categories reduce single-product dependency</span></div></div>
+        <div class="riskcard"><span class="dot"></span><div><b data-i18n="risk3_t">Inventory &amp; Demand Monitoring</b><span data-i18n="risk3_d">Ongoing tracking of what customers actually buy</span></div></div>
+        <div class="riskcard"><span class="dot"></span><div><b data-i18n="risk4_t">Business Guidance</b><span data-i18n="risk4_d">Support through store operations</span></div></div>
+        <div class="riskcard"><span class="dot"></span><div><b data-i18n="risk5_t">Dead-Stock Support</b><span data-i18n="risk5_d">Eligible dead-stock replacement/support may be available as per applicable company policy and terms</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-alt" id="who">
+  <div class="wrap">
+    <div class="head center">
+      <span class="eyebrow" data-i18n="who_eyebrow">Who Can Start</span>
+      <h2 data-i18n="who_h2">iYouth Store Kaun Shuru Kar Sakta Hai?</h2>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="ic">🧑‍💼</div><h3 data-i18n="who1_t">Local Entrepreneurs</h3><p data-i18n="who1_d">Apne area mein business banane ke ichhuk log.</p></div>
+      <div class="card"><div class="ic">🎓</div><h3 data-i18n="who2_t">Youth Entrepreneurs</h3><p data-i18n="who2_d">Naye business ideas ke saath aage badhne wale youth.</p></div>
+      <div class="card"><div class="ic">👩‍💼</div><h3 data-i18n="who3_t">Women Entrepreneurs</h3><p data-i18n="who3_d">Apna independent retail business shuru karne wali mahilayein.</p></div>
+      <div class="card"><div class="ic">🏪</div><h3 data-i18n="who4_t">Existing Shop Owners</h3><p data-i18n="who4_d">Apne business ko naye format mein expand karne wale.</p></div>
+      <div class="card"><div class="ic">🌾</div><h3 data-i18n="who5_t">Gram Panchayat Focused</h3><p data-i18n="who5_d">Apne local Gram Panchayat ki seva mein interested log.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="why">
+  <div class="wrap">
+    <div class="head center">
+      <span class="eyebrow" data-i18n="why_eyebrow">Why iYouth Store</span>
+      <h2 data-i18n="why_h2">Is Business Ko Alag Kya Banata Hai</h2>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="ic">🛍️</div><h3 data-i18n="why1_t">Multiple Product Categories</h3><p data-i18n="why1_d">Ek hi store mein youth ki har zaroorat.</p></div>
+      <div class="card"><div class="ic">📍</div><h3 data-i18n="why2_t">Local Market Opportunity</h3><p data-i18n="why2_d">Apne hi area mein customers ke kareeb.</p></div>
+      <div class="card"><div class="ic">🗺️</div><h3 data-i18n="why3_t">Defined Gram Panchayat Territory</h3><p data-i18n="why3_d">Structured territory placement model.</p></div>
+      <div class="card"><div class="ic">✨</div><h3 data-i18n="why4_t">Modern Retail Experience</h3><p data-i18n="why4_d">Ek professional, organized store format.</p></div>
+      <div class="card"><div class="ic">🧭</div><h3 data-i18n="why5_t">Business Guidance</h3><p data-i18n="why5_d">Store setup se operations tak support.</p></div>
+      <div class="card"><div class="ic">📱</div><h3 data-i18n="why6_t">Offline + Digital Opportunity</h3><p data-i18n="why6_d">Local shopping ke saath digital touchpoints.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section-alt" id="products">
+  <div class="wrap">
+    <div class="head center">
+      <span class="eyebrow" data-i18n="products_eyebrow">Store Categories</span>
+      <h2 data-i18n="products_h2">Kya Kya Milega iYouth Store Mein</h2>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="ic">📱</div><h3 data-i18n="p1">Mobile Accessories</h3></div>
+      <div class="card"><div class="ic">🎧</div><h3 data-i18n="p2">Youth Gadgets</h3></div>
+      <div class="card"><div class="ic">👕</div><h3 data-i18n="p3">Clothing &amp; Sportswear</h3></div>
+      <div class="card"><div class="ic">🕶️</div><h3 data-i18n="p4">Youth Fashion</h3></div>
+      <div class="card"><div class="ic">👟</div><h3 data-i18n="p5">Footwear</h3></div>
+      <div class="card"><div class="ic">👜</div><h3 data-i18n="p6">Bags &amp; Accessories</h3></div>
+      <div class="card"><div class="ic">📚</div><h3 data-i18n="p7">Stationery</h3></div>
+      <div class="card"><div class="ic">🖨️</div><h3 data-i18n="p8">Photocopy &amp; Printing</h3></div>
+    </div>
+  </div>
+</section>
+
+<section id="process">
+  <div class="wrap">
+    <div class="head center">
+      <span class="eyebrow" data-i18n="process_eyebrow">How To Start</span>
+      <h2 data-i18n="process_h2">4 Simple Steps Mein Apna Store</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="num">01</div><h3 data-i18n="step1_t">Apply / Enquire</h3><p data-i18n="step1_d">Apna interest submit karein.</p></div>
+      <div class="step"><div class="num">02</div><h3 data-i18n="step2_t">Location &amp; Requirement Discussion</h3><p data-i18n="step2_d">iYouth team aapki location aur requirement review karti hai.</p></div>
+      <div class="step"><div class="num">03</div><h3 data-i18n="step3_t">Store Planning</h3><p data-i18n="step3_d">Sahi store format select karein aur setup planning shuru karein.</p></div>
+      <div class="step"><div class="num">04</div><h3 data-i18n="step4_t">Store Launch</h3><p data-i18n="step4_d">Setup complete karein aur applicable guidance ke saath operations shuru karein.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section-alt" id="support">
+  <div class="wrap">
+    <div class="head center">
+      <span class="eyebrow" data-i18n="support_eyebrow">Support</span>
+      <h2 data-i18n="support_h2">iYouth Store Ke Saath Aapko Kya Support Milega?</h2>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="ic">🏬</div><h3 data-i18n="sup1">Store Guidance</h3></div>
+      <div class="card"><div class="ic">📦</div><h3 data-i18n="sup2">Product Guidance</h3></div>
+      <div class="card"><div class="ic">📈</div><h3 data-i18n="sup3">Business Guidance</h3></div>
+      <div class="card"><div class="ic">📣</div><h3 data-i18n="sup4">Sales &amp; Marketing Guidance</h3></div>
+      <div class="card"><div class="ic">🗃️</div><h3 data-i18n="sup5">Inventory Guidance</h3></div>
+      <div class="card"><div class="ic">🎯</div><h3 data-i18n="sup6">Operational Support</h3></div>
+    </div>
+  </div>
+</section>
+
+<section id="proof">
+  <div class="wrap">
+    <div class="head center">
+      <span class="eyebrow" data-i18n="proof_eyebrow">Social Proof</span>
+      <h2 data-i18n="proof_h2">iYouth Store — On The Ground</h2>
+    </div>
+
+    <div class="proof-marquee" aria-label="iYouth Store real store photos">
+      <div class="proof-track">
+<div class="proof-slide"><img src="images/image4.jpeg" alt="iYouth Store ground level photo 4"></div>
+<div class="proof-slide"><img src="images/image3.jpeg" alt="iYouth Store ground level photo 3"></div>
+<div class="proof-slide"><img src="images/image2.jpeg" alt="iYouth Store ground level photo 2"></div>
+        <div class="proof-slide"><img src="images/image1.jpeg" alt="iYouth Store ground level photo 1"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="section-alt" id="gallery">
+  <div class="wrap">
+
+    <div class="head center">
+      <span class="eyebrow">Gallery</span>
+      <h2>iYouth Store Gallery</h2>
+   
+    </div>
+
+    <div class="gallery-grid">
+
+      <div class="gallery-item">
+        <img src="images/gallery1.jpeg" alt="iYouth Store Gallery 1" loading="lazy">
+      </div>
+
+      <div class="gallery-item">
+        <img src="images/gallery2.jpeg" alt="iYouth Store Gallery 2" loading="lazy">
+      </div>
+
+      <div class="gallery-item">
+        <img src="images/gallery3.jpeg" alt="iYouth Store Gallery 3" loading="lazy">
+      </div>
+
+      <div class="gallery-item">
+        <img src="images/gallery4.jpeg" alt="iYouth Store Gallery 4" loading="lazy">
+      </div>
+
+      <div class="gallery-item">
+        <img src="images/gallery5.jpeg" alt="iYouth Store Gallery 5" loading="lazy">
+      </div>
+
+      <div class="gallery-item">
+        <img src="images/gallery6.jpeg" alt="iYouth Store Gallery 6" loading="lazy">
+      </div>
+
+      <div class="gallery-item">
+        <img src="images/gallery7.jpeg" alt="iYouth Store Gallery 7" loading="lazy">
+      </div>
+
+      <div class="gallery-item">
+        <img src="images/gallery8.jpeg" alt="iYouth Store Gallery 8" loading="lazy">
+      </div>
+
+      <div class="gallery-item">
+        <img src="images/gallery9.jpeg" alt="iYouth Store Gallery 9" loading="lazy">
+      </div>
+
+      <div class="gallery-item">
+        <img src="images/gallery10.jpeg" alt="iYouth Store Gallery 10" loading="lazy">
+      </div>
+
+      <div class="gallery-item">
+        <img src="images/gallery11.jpeg" alt="iYouth Store Gallery 11" loading="lazy">
+      </div>
+
+      <div class="gallery-item">
+        <img src="images/gallery12.jpeg" alt="iYouth Store Gallery 12" loading="lazy">
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="section-alt" id="faq">
+  <div class="wrap">
+    <div class="head center">
+      <span class="eyebrow" data-i18n="faq_eyebrow">FAQ</span>
+      <h2 data-i18n="faq_h2">Aapke Sawalon Ke Jawab</h2>
+    </div>
+    <div class="faq-image-wrap">
+      <img src="images/image5.jpeg"
+           alt="गाँव में दुकान खोलने की 11 बड़ी समस्याएं और iYouth Store का समाधान"
+           class="faq-image">
+    </div>
+
+    <div class="faq">
+      <details class="faq-item"><summary data-i18n="q1">iYouth Store kya hai?</summary><div class="ans" data-i18n="a1">iYouth Store ek modern local retail store hai jo youth aur family ke daily-use products ko ek hi chhat ke neeche laata hai.</div></details>
+      <details class="faq-item"><summary data-i18n="q2">iYouth Store start karne ke liye investment kitna hai?</summary><div class="ans" data-i18n="a2">Do store formats available hain — Basic Store ₹3.5 Lakh aur Standard Store ₹5 Lakh.</div></details>
+      <details class="faq-item"><summary data-i18n="q3">Basic aur Standard Store mein kya difference hai?</summary><div class="ans" data-i18n="a3">Dono store formats mein size aur product range mein difference hota hai. Exact details application ke process mein confirm ki jaati hain.</div></details>
+      <details class="faq-item"><summary data-i18n="q4">₹3.5 lakh aur ₹5 lakh investment mein kya included hai?</summary><div class="ans" data-i18n="a4">Package details application aur verification process ke dauraan confirm ki jaati hain.</div></details>
+      <details class="faq-item"><summary data-i18n="q5">Product margin kitna hota hai?</summary><div class="ans" data-i18n="a5">Selected products/categories par approximately 50%–70% gross product margin hota hai.</div></details>
+      <details class="faq-item"><summary data-i18n="q6">Kya 50–70% profit guaranteed hai?</summary><div class="ans" data-i18n="a6">Nahi. Yeh gross product margin hai, net profit nahi. Actual earnings product mix, sales volume, expenses aur location par depend karte hain.</div></details>
+      <details class="faq-item"><summary data-i18n="q7">Ek Gram Panchayat mein kitne iYouth Stores honge?</summary><div class="ans" data-i18n="a7">Model 1 Gram Panchayat → 1 iYouth Store par based hai, subject to company policy, availability aur approval.</div></details>
+      <details class="faq-item"><summary data-i18n="q8">Kaun iYouth Store start kar sakta hai?</summary><div class="ans" data-i18n="a8">Local entrepreneurs, youth entrepreneurs, women entrepreneurs, existing shop owners aur apne Gram Panchayat mein serve karna chahne wale log.</div></details>
+      <details class="faq-item"><summary data-i18n="q9">Products kaun-kaun se milenge?</summary><div class="ans" data-i18n="a9">Mobile accessories, youth gadgets, clothing &amp; sportswear, fashion, footwear, bags, stationery aur photocopy/printing.</div></details>
+      <details class="faq-item"><summary data-i18n="q10">Dead stock ka kya hota hai?</summary><div class="ans" data-i18n="a10">Eligible dead-stock replacement/support may be available as per applicable company policy and terms.</div></details>
+      <details class="faq-item"><summary data-i18n="q11">Kya company business support deti hai?</summary><div class="ans" data-i18n="a11">Ji haan — store, product, business, sales &amp; marketing aur inventory guidance provide ki jaati hai.</div></details>
+      <details class="faq-item"><summary data-i18n="q12">Store ke liye apply kaise karein?</summary><div class="ans" data-i18n="a12">Is page ke application form ko fill karein ya WhatsApp/Call ke through iYouth team se contact karein.</div></details>
+      <details class="faq-item"><summary data-i18n="q13">Loan / Government scheme ke regarding guidance mil sakti hai?</summary><div class="ans" data-i18n="a13">Is regarding details application process ke dauraan discuss ki jaayengi.</div></details>
+    </div>
+  </div>
+</section>
+
+
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <div class="foot-brand">
+        <img src="images/iyouthstore_logo.jpg" alt="iYouth Store Logo"> 
+       
+        <span>iYouth Store</span>
+      </div>
+      <p style="color:#cfe6fb;">Yuvaon ka apna store</p>
+    </div>
+    <div>
+      <h4 data-i18n="foot_quicklinks">Quick Links</h4>
+      <a href="#model" data-i18n="foot_bizopp">Business Opportunity</a>
+      <a href="#investment" data-i18n="nav_investment">Investment</a>
+      <a href="#products" data-i18n="nav_products">Products</a>
+      <a href="#faq" data-i18n="nav_faq">FAQ</a>
+    </div>
+    <div>
+      <h4 data-i18n="foot_contact">Contact</h4>
+      <a href="tel:+917509066690">+91 75090 66690</a>
+      <a href="https://wa.me/917509066690" target="_blank" rel="noopener">WhatsApp: +91 75090 66690</a>
+      <a href="mailto:info@iyouthstore.in">info@iyouthstore.in</a>
+      <a href="#">iyouthstore.in</a>
+    </div>
+  </div>
+  <div class="wrap foot-bottom">
+    <span data-i18n="foot_copyright">© 2026 iYouth Store. All rights reserved.</span>
+    <span><a href="#" data-i18n="foot_privacy">Privacy Policy</a> · <a href="#" data-i18n="foot_terms">Terms &amp; Conditions</a> · <a href="#" data-i18n="foot_disclaimer">Disclaimer</a></span>
+  </div>
+</footer>
+
+<a class="wa-float" href="https://wa.me/917509066690?text=Hello%20iYouth%20Store%20Team%2C%20mujhe%20iYouth%20Store%20ke%20business%20opportunity%20ke%20baare%20mein%20jankari%20chahiye." target="_blank" rel="noopener" aria-label="WhatsApp iYouth Store">
+  <svg viewBox="0 0 32 32" fill="#fff"><path d="M16 2C8.3 2 2 8.3 2 16c0 2.6.7 5.1 2 7.3L2 30l6.9-1.8c2.1 1.2 4.5 1.8 7.1 1.8 7.7 0 14-6.3 14-14S23.7 2 16 2zm0 25.5c-2.3 0-4.5-.6-6.4-1.8l-.5-.3-4.1 1.1 1.1-4-.3-.5C4.6 20.2 4 18.1 4 16 4 9.4 9.4 4 16 4s12 5.4 12 12-5.4 11.5-12 11.5zm6.4-8.9c-.3-.2-2-1-2.3-1.1-.3-.1-.5-.2-.8.2-.2.3-.9 1.1-1.1 1.3-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-2-1.8-2.3-.2-.3 0-.5.1-.6.1-.1.3-.4.5-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5C13.9 13 13.4 11.8 13.2 11.2c-.2-.5-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.2.3-1 1-1 2.4s1 2.8 1.1 3c.1.2 2 3 4.8 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.7-.7 2-1.4.2-.6.2-1.2.2-1.3-.1-.2-.3-.3-.6-.4z"/></svg>
+</a>
+
+<div class="sticky-cta">
+  <a class="btn-primary btn" href="https://wa.me/917509066690" target="_blank" rel="noopener" data-i18n="hero_wa_btn">WhatsApp</a>
+  <a class="btn-outline btn" href="https://iyouthstore.in/shops/create" data-i18n="nav_apply">Apply Now</a>
+</div>
+
+<script>
+window.addEventListener('scroll', function(){
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 8);
+});
+var hamBtn = document.getElementById('hamBtn');
+var mobileNav = document.getElementById('mobileNav');
+var mobileClose = document.getElementById('mobileClose');
+if(hamBtn){hamBtn.addEventListener('click', function(){ mobileNav.classList.add('open'); });}
+if(mobileClose){mobileClose.addEventListener('click', function(){ mobileNav.classList.remove('open'); });}
+if(mobileNav){mobileNav.addEventListener('click', function(e){ if(e.target === mobileNav){ mobileNav.classList.remove('open'); } });}
+document.querySelectorAll('.mobilenav-panel a').forEach(function(a){
+  a.addEventListener('click', function(){ mobileNav.classList.remove('open'); });
+});
+
+var translations = {
+  en: {
+    nav_about:"About", nav_model:"Business Model", nav_investment:"Investment", nav_products:"Products",
+    nav_process:"How It Works", nav_faq:"FAQ", nav_contact:"Contact", nav_apply:"Apply Now", visit_website:"Visit Website",
+    hero_eyebrow:"Local Retail Business Opportunity",
+    hero_h1:"Start Your Own iYouth Store in Your Gram Panchayat",
+    hero_lede:"A modern retail store for the daily needs of youth and families — bringing everyday products closer to local market customers.",
+    hero_wa_btn:"WhatsApp Us", hero_basic_label:"Basic Store", hero_standard_label:"Standard Store",
+    hero_visual_tag:"One Store. Multiple Youth Needs.",
+    about_eyebrow:"What Is iYouth Store", about_h2:"One Store, Every Youth Need",
+    about_lede:"iYouth Store is a modern local retail store that brings together everyday products for youth and families — from mobile accessories and gadgets to fashion, footwear, stationery and printing services. The goal is simple: bring modern shopping convenience closer to local markets and Gram Panchayats.",
+    model_eyebrow:"Business Model", model_h2:"How This Business Works",
+    flow1:"Company / iYouth Store", flow2:"Store Setup + Product Range + Business Support", flow3:"Local iYouth Store",
+    flow4:"Local Customers", flow5:"Retail Sales", flow6:"Gross Product Margin", flow7:"Business Growth & Reinvestment",
+    inv_eyebrow:"Investment", inv_h2:"Choose a Store That Fits Your Budget",
+    plan_basic_title:"Basic Store", plan_standard_title:"Standard Store", plan_badge:"Popular",
+    plan_li1:"Compact store format", plan_li2:"Core product categories", plan_li3:"Local territory placement", plan_li4:"Business guidance support",
+    plan_li1s:"Larger store format", plan_li2s:"Extended product range",
+    plan_basic_btn:"Enquire About Basic Store", plan_standard_btn:"Enquire About Standard Store",
+    inv_note:"Package details will be confirmed during the application and verification process.",
+    disclaimer:"Important: Investment, product margins, business results and applicable support may vary based on product category, sales volume, location, operating expenses, inventory management and applicable company policies. The information on this page should not be interpreted as a guaranteed income or profit promise.",
+    margin_stat_label:"Gross Product Margin on selected categories",
+    margin_eyebrow:"Margin, Not a Profit Promise", margin_h2:"Gross Margin ≠ Net Profit",
+    margin_lede:"50–70% gross margin is a product-level margin, not a guaranteed profit. Actual business earnings depend on several factors:",
+    f1:"Product mix", f2:"Selling price", f3:"Sales volume", f4:"Customer demand",
+    f5:"Operating expenses", f6:"Inventory management", f7:"Location", f8:"Business execution",
+    terr_eyebrow:"Territory Model", terr_h2:"1 Gram Panchayat → 1 iYouth Store",
+    terr_lede:"iYouth Store follows a defined local territory model — subject to company policy, availability and approval. This is a business-structure advantage, not a guarantee of zero competition.",
+    risk_eyebrow:"How Is Business Risk Managed?",
+    risk1_t:"Defined Local Territory", risk1_d:"Structured territory placement",
+    risk2_t:"Product Diversification", risk2_d:"Multiple categories reduce single-product dependency",
+    risk3_t:"Inventory & Demand Monitoring", risk3_d:"Ongoing tracking of what customers actually buy",
+    risk4_t:"Business Guidance", risk4_d:"Support through store operations",
+    risk5_t:"Dead-Stock Support", risk5_d:"Eligible dead-stock replacement/support may be available as per applicable company policy and terms",
+    who_eyebrow:"Who Can Start", who_h2:"Who Can Start an iYouth Store?",
+    who1_t:"Local Entrepreneurs", who1_d:"People who want to build a business in their own area.",
+    who2_t:"Youth Entrepreneurs", who2_d:"Young people moving forward with new business ideas.",
+    who3_t:"Women Entrepreneurs", who3_d:"Women looking to start their own independent retail business.",
+    who4_t:"Existing Shop Owners", who4_d:"Those looking to expand their business into a new format.",
+    who5_t:"Gram Panchayat Focused", who5_d:"People interested in serving their own local Gram Panchayat.",
+    why_eyebrow:"Why iYouth Store", why_h2:"What Makes This Business Different",
+    why1_t:"Multiple Product Categories", why1_d:"Every youth need under one store.",
+    why2_t:"Local Market Opportunity", why2_d:"Close to customers in your own area.",
+    why3_t:"Defined Gram Panchayat Territory", why3_d:"A structured territory placement model.",
+    why4_t:"Modern Retail Experience", why4_d:"A professional, organised store format.",
+    why5_t:"Business Guidance", why5_d:"Support from store setup to operations.",
+    why6_t:"Offline + Digital Opportunity", why6_d:"Local shopping along with digital touchpoints.",
+    products_eyebrow:"Store Categories", products_h2:"What You'll Find at iYouth Store",
+    p1:"Mobile Accessories", p2:"Youth Gadgets", p3:"Clothing & Sportswear", p4:"Youth Fashion",
+    p5:"Footwear", p6:"Bags & Accessories", p7:"Stationery", p8:"Photocopy & Printing",
+    process_eyebrow:"How To Start", process_h2:"Your Store in 4 Simple Steps",
+    step1_t:"Apply / Enquire", step1_d:"Submit your interest.",
+    step2_t:"Location & Requirement Discussion", step2_d:"The iYouth team reviews your location and requirements.",
+    step3_t:"Store Planning", step3_d:"Choose the right store format and begin setup planning.",
+    step4_t:"Store Launch", step4_d:"Complete setup and start operations with applicable guidance.",
+    support_eyebrow:"Support", support_h2:"What Support Will You Get With iYouth Store?",
+    sup1:"Store Guidance", sup2:"Product Guidance", sup3:"Business Guidance",
+    sup4:"Sales & Marketing Guidance", sup5:"Inventory Guidance", sup6:"Operational Support",
+    proof_eyebrow:"Social Proof", proof_h2:"iYouth Store — On The Ground",
+    proof1:"[REAL STORE PHOTO]", proof2:"[REAL STORE OWNER PHOTO]", proof3:"[REAL PRODUCT DISPLAY PHOTO]",
+    faq_eyebrow:"FAQ", faq_h2:"Your Questions, Answered",
+    q1:"What is iYouth Store?", a1:"iYouth Store is a modern local retail store that brings everyday products for youth and families under one roof.",
+    q2:"How much investment is required to start an iYouth Store?", a2:"Two store formats are available — Basic Store at ₹3.5 Lakh and Standard Store at ₹5 Lakh.",
+    q3:"What is the difference between Basic and Standard Store?", a3:"Both formats differ in size and product range. Exact details are confirmed during the application process.",
+    q4:"What is included in the ₹3.5 lakh and ₹5 lakh investment?", a4:"Package details are confirmed during the application and verification process.",
+    q5:"What is the product margin?", a5:"Selected products/categories carry approximately 50%–70% gross product margin.",
+    q6:"Is 50–70% profit guaranteed?", a6:"No. This is a gross product margin, not net profit. Actual earnings depend on product mix, sales volume, expenses and location.",
+    q7:"How many iYouth Stores will there be in one Gram Panchayat?", a7:"The model is based on 1 Gram Panchayat → 1 iYouth Store, subject to company policy, availability and approval.",
+    q8:"Who can start an iYouth Store?", a8:"Local entrepreneurs, youth entrepreneurs, women entrepreneurs, existing shop owners, and people wanting to serve their Gram Panchayat.",
+    q9:"What products will be available?", a9:"Mobile accessories, youth gadgets, clothing & sportswear, fashion, footwear, bags, stationery and photocopy/printing.",
+    q10:"What happens with dead stock?", a10:"Eligible dead-stock replacement/support may be available as per applicable company policy and terms.",
+    q11:"Does the company provide business support?", a11:"Yes — store, product, business, sales & marketing and inventory guidance are provided.",
+    q12:"How do I apply for a store?", a12:"Fill out the application form on this page, or contact the iYouth team via WhatsApp/call.",
+    q13:"Can I get guidance about loans / government schemes?", a13:"This will be discussed during the application process.",
+    apply_eyebrow:"Apply", apply_h2:"Check iYouth Store Availability",
+    apply_p:"Fill the form and the iYouth team will get in touch about availability in your Gram Panchayat.",
+    lbl_name:"Full Name", lbl_mobile:"Mobile Number", lbl_wa:"WhatsApp Number", lbl_dist:"District",
+    lbl_block:"Block", lbl_gp:"Gram Panchayat", lbl_exist:"Existing Business?", opt_no:"No", opt_yes:"Yes",
+    lbl_format:"Preferred Store Format", opt_basic:"Basic Store – ₹3.5 Lakh", opt_standard:"Standard Store – ₹5 Lakh",
+    opt_guidance:"Need Guidance", lbl_msg:"Message / Requirement", submit_btn:"Check iYouth Store Availability",
+    foot_quicklinks:"Quick Links", foot_bizopp:"Business Opportunity", foot_contact:"Contact",
+    foot_copyright:"© 2026 iYouth Store. All rights reserved.",
+    foot_privacy:"Privacy Policy", foot_terms:"Terms & Conditions", foot_disclaimer:"Disclaimer"
+  },
+  hi: {
+    nav_about:"हमारे बारे में", nav_model:"बिज़नेस मॉडल", nav_investment:"निवेश", nav_products:"प्रोडक्ट्स",
+    nav_process:"कैसे शुरू करें", nav_faq:"सामान्य प्रश्न", nav_contact:"संपर्क करें", nav_apply:"अभी आवेदन करें",
+    hero_eyebrow:"लोकल रिटेल बिज़नेस अवसर",
+    visit_website:"वेबसाइट पर जाएं", 
+    hero_h1:"अपने ग्राम पंचायत में शुरू कीजिये iYouth Store",
+    hero_lede:"युवाओं और परिवारों की रोज़मर्रा ज़रूरतों का एक आधुनिक रिटेल स्टोर — लोकल बाज़ार के ग्राहकों के करीब आधुनिक प्रोडक्ट्स लेकर आता है।",
+    hero_wa_btn:"व्हाट्सएप करें", hero_basic_label:"बेसिक स्टोर", hero_standard_label:"स्टैंडर्ड स्टोर",
+    hero_visual_tag:"एक स्टोर। युवाओं की हर ज़रूरत।",
+    about_eyebrow:"iYouth Store क्या है", about_h2:"एक स्टोर, युवाओं की हर ज़रूरत",
+    about_lede:"iYouth Store एक आधुनिक लोकल रिटेल स्टोर है जो युवाओं और परिवारों के रोज़मर्रा के प्रोडक्ट्स को एक जगह लाता है — मोबाइल एक्सेसरीज़ और गैजेट्स से लेकर फैशन, फुटवियर, स्टेशनरी और प्रिंटिंग सर्विसेज़ तक। मकसद सीधा है: आधुनिक शॉपिंग सुविधा को लोकल मार्केट और ग्राम पंचायतों के करीब लाना।",
+    model_eyebrow:"बिज़नेस मॉडल", model_h2:"यह बिज़नेस कैसे काम करता है",
+    flow1:"कंपनी / iYouth Store", flow2:"स्टोर सेटअप + प्रोडक्ट रेंज + बिज़नेस सपोर्ट", flow3:"लोकल iYouth Store",
+    flow4:"लोकल ग्राहक", flow5:"रिटेल सेल्स", flow6:"ग्रॉस प्रोडक्ट मार्जिन", flow7:"बिज़नेस ग्रोथ और रीइन्वेस्टमेंट",
+    inv_eyebrow:"निवेश", inv_h2:"अपने बजट के हिसाब से स्टोर चुनिए",
+    plan_basic_title:"बेसिक स्टोर", plan_standard_title:"स्टैंडर्ड स्टोर", plan_badge:"लोकप्रिय",
+    plan_li1:"कॉम्पैक्ट स्टोर फॉर्मेट", plan_li2:"मुख्य प्रोडक्ट कैटेगरीज़", plan_li3:"लोकल टेरिटरी प्लेसमेंट", plan_li4:"बिज़नेस गाइडेंस सपोर्ट",
+    plan_li1s:"बड़ा स्टोर फॉर्मेट", plan_li2s:"विस्तृत प्रोडक्ट रेंज",
+    plan_basic_btn:"बेसिक स्टोर के बारे में पूछें", plan_standard_btn:"स्टैंडर्ड स्टोर के बारे में पूछें",
+    inv_note:"पैकेज की पूरी जानकारी आवेदन और वेरिफिकेशन प्रक्रिया के दौरान बताई जाएगी।",
+    disclaimer:"ज़रूरी सूचना: निवेश, प्रोडक्ट मार्जिन, बिज़नेस परिणाम और लागू सपोर्ट, प्रोडक्ट कैटेगरी, सेल्स वॉल्यूम, लोकेशन, ऑपरेटिंग खर्च, इन्वेंटरी मैनेजमेंट और लागू कंपनी नीतियों के अनुसार अलग-अलग हो सकते हैं। इस पेज की जानकारी को गारंटीड इनकम या प्रॉफिट का वादा न समझें।",
+    margin_stat_label:"चुनी हुई कैटेगरीज़ पर ग्रॉस प्रोडक्ट मार्जिन",
+    margin_eyebrow:"मार्जिन, प्रॉफिट की गारंटी नहीं", margin_h2:"ग्रॉस मार्जिन ≠ नेट प्रॉफिट",
+    margin_lede:"50–70% ग्रॉस मार्जिन एक प्रोडक्ट-लेवल मार्जिन है, गारंटीड प्रॉफिट नहीं। असली बिज़नेस कमाई कई बातों पर निर्भर करती है:",
+    f1:"उत्पाद मिश्रण", f2:"बिक्री मूल्य", f3:"बिक्री की मात्रा", f4:"ग्राहक मांग",
+    f5:"परिचालन खर्च", f6:"इन्वेंटरी प्रबंधन", f7:"स्थान", f8:"बिज़नेस क्रियान्वयन",
+    terr_eyebrow:"टेरिटरी मॉडल", terr_h2:"1 ग्राम पंचायत → 1 iYouth Store",
+    terr_lede:"iYouth Store एक निश्चित लोकल टेरिटरी मॉडल पर काम करता है — यह कंपनी की नीति, उपलब्धता और अनुमोदन के अधीन है। यह एक बिज़नेस-स्ट्रक्चर फायदा है, शून्य प्रतिस्पर्धा की गारंटी नहीं।",
+    risk_eyebrow:"बिज़नेस रिस्क को कैसे मैनेज किया जाता है?",
+    risk1_t:"निश्चित लोकल टेरिटरी", risk1_d:"संरचित टेरिटरी प्लेसमेंट",
+    risk2_t:"प्रोडक्ट विविधता", risk2_d:"कई कैटेगरीज़ किसी एक प्रोडक्ट पर निर्भरता कम करती हैं",
+    risk3_t:"इन्वेंटरी और मांग की निगरानी", risk3_d:"ग्राहक क्या खरीद रहे हैं इसकी लगातार निगरानी",
+    risk4_t:"बिज़नेस गाइडेंस", risk4_d:"स्टोर संचालन में सहयोग",
+    risk5_t:"डेड-स्टॉक सपोर्ट", risk5_d:"लागू कंपनी नीति और शर्तों के अनुसार पात्र डेड-स्टॉक रिप्लेसमेंट/सपोर्ट उपलब्ध हो सकता है",
+    who_eyebrow:"कौन शुरू कर सकता है", who_h2:"iYouth Store कौन शुरू कर सकता है?",
+    who1_t:"लोकल उद्यमी", who1_d:"अपने क्षेत्र में बिज़नेस बनाना चाहने वाले लोग।",
+    who2_t:"युवा उद्यमी", who2_d:"नए बिज़नेस आइडिया के साथ आगे बढ़ने वाले युवा।",
+    who3_t:"महिला उद्यमी", who3_d:"अपना स्वतंत्र रिटेल बिज़नेस शुरू करने वाली महिलाएं।",
+    who4_t:"मौजूदा दुकान मालिक", who4_d:"अपने बिज़नेस को नए फॉर्मेट में विस्तार करने वाले।",
+    who5_t:"ग्राम पंचायत केंद्रित", who5_d:"अपने लोकल ग्राम पंचायत की सेवा में रुचि रखने वाले लोग।",
+    why_eyebrow:"iYouth Store क्यों", why_h2:"इस बिज़नेस को अलग क्या बनाता है",
+    why1_t:"कई प्रोडक्ट कैटेगरीज़", why1_d:"एक ही स्टोर में युवाओं की हर ज़रूरत।",
+    why2_t:"लोकल मार्केट अवसर", why2_d:"अपने ही क्षेत्र में ग्राहकों के करीब।",
+    why3_t:"निश्चित ग्राम पंचायत टेरिटरी", why3_d:"एक संरचित टेरिटरी प्लेसमेंट मॉडल।",
+    why4_t:"आधुनिक रिटेल अनुभव", why4_d:"एक पेशेवर, व्यवस्थित स्टोर फॉर्मेट।",
+    why5_t:"बिज़नेस गाइडेंस", why5_d:"स्टोर सेटअप से लेकर संचालन तक सहयोग।",
+    why6_t:"ऑफलाइन + डिजिटल अवसर", why6_d:"लोकल शॉपिंग के साथ डिजिटल टचपॉइंट्स।",
+    products_eyebrow:"स्टोर कैटेगरीज़", products_h2:"iYouth Store में क्या-क्या मिलेगा",
+    p1:"मोबाइल एक्सेसरीज़", p2:"यूथ गैजेट्स", p3:"कपड़े और स्पोर्ट्सवियर", p4:"यूथ फैशन",
+    p5:"फुटवियर", p6:"बैग्स और एक्सेसरीज़", p7:"स्टेशनरी", p8:"फोटोकॉपी और प्रिंटिंग",
+    process_eyebrow:"कैसे शुरू करें", process_h2:"4 आसान स्टेप्स में आपका स्टोर",
+    step1_t:"आवेदन करें", step1_d:"अपनी रुचि सबमिट करें।",
+    step2_t:"लोकेशन और ज़रूरत पर चर्चा", step2_d:"iYouth टीम आपकी लोकेशन और ज़रूरत की समीक्षा करती है।",
+    step3_t:"स्टोर प्लानिंग", step3_d:"सही स्टोर फॉर्मेट चुनें और सेटअप प्लानिंग शुरू करें।",
+    step4_t:"स्टोर लॉन्च", step4_d:"सेटअप पूरा करें और उपलब्ध गाइडेंस के साथ संचालन शुरू करें।",
+    support_eyebrow:"सपोर्ट", support_h2:"iYouth Store के साथ आपको क्या सपोर्ट मिलेगा?",
+    sup1:"स्टोर गाइडेंस", sup2:"प्रोडक्ट गाइडेंस", sup3:"बिज़नेस गाइडेंस",
+    sup4:"सेल्स और मार्केटिंग गाइडेंस", sup5:"इन्वेंटरी गाइडेंस", sup6:"ऑपरेशनल सपोर्ट",
+    proof_eyebrow:"ग्राउंड लेवल पर", proof_h2:"iYouth Store — ग्राउंड लेवल पर",
+    proof1:"[असली स्टोर फोटो]", proof2:"[असली स्टोर मालिक फोटो]", proof3:"[असली प्रोडक्ट डिस्प्ले फोटो]",
+    faq_eyebrow:"सामान्य प्रश्न", faq_h2:"आपके सवालों के जवाब",
+    q1:"iYouth Store क्या है?", a1:"iYouth Store एक आधुनिक लोकल रिटेल स्टोर है जो युवाओं और परिवारों के रोज़मर्रा प्रोडक्ट्स को एक ही छत के नीचे लाता है।",
+    q2:"iYouth Store शुरू करने के लिए कितना निवेश चाहिए?", a2:"दो स्टोर फॉर्मेट उपलब्ध हैं — बेसिक स्टोर ₹3.5 लाख में और स्टैंडर्ड स्टोर ₹5 लाख में।",
+    q3:"बेसिक और स्टैंडर्ड स्टोर में क्या अंतर है?", a3:"दोनों फॉर्मेट साइज़ और प्रोडक्ट रेंज में अलग हैं। सटीक जानकारी आवेदन प्रक्रिया के दौरान बताई जाती है।",
+    q4:"₹3.5 लाख और ₹5 लाख निवेश में क्या शामिल है?", a4:"पैकेज की जानकारी आवेदन और वेरिफिकेशन प्रक्रिया के दौरान बताई जाती है।",
+    q5:"प्रोडक्ट मार्जिन कितना है?", a5:"चुनिंदा प्रोडक्ट्स/कैटेगरीज़ पर लगभग 50%–70% ग्रॉस प्रोडक्ट मार्जिन है।",
+    q6:"क्या 50–70% प्रॉफिट गारंटीड है?", a6:"नहीं। यह ग्रॉस प्रोडक्ट मार्जिन है, नेट प्रॉफिट नहीं। असली कमाई प्रोडक्ट मिक्स, सेल्स वॉल्यूम, खर्च और लोकेशन पर निर्भर करती है।",
+    q7:"एक ग्राम पंचायत में कितने iYouth Store होंगे?", a7:"यह मॉडल 1 ग्राम पंचायत → 1 iYouth Store पर आधारित है, जो कंपनी नीति, उपलब्धता और अनुमोदन के अधीन है।",
+    q8:"iYouth Store कौन शुरू कर सकता है?", a8:"लोकल उद्यमी, युवा उद्यमी, महिला उद्यमी, मौजूदा दुकान मालिक, और अपने ग्राम पंचायत की सेवा करना चाहने वाले लोग।",
+    q9:"कौन-कौन से प्रोडक्ट मिलेंगे?", a9:"मोबाइल एक्सेसरीज़, यूथ गैजेट्स, कपड़े और स्पोर्ट्सवियर, फैशन, फुटवियर, बैग्स, स्टेशनरी और फोटोकॉपी/प्रिंटिंग।",
+    q10:"डेड स्टॉक का क्या होता है?", a10:"लागू कंपनी नीति और शर्तों के अनुसार पात्र डेड-स्टॉक रिप्लेसमेंट/सपोर्ट उपलब्ध हो सकता है।",
+    q11:"क्या कंपनी बिज़नेस सपोर्ट देती है?", a11:"जी हां — स्टोर, प्रोडक्ट, बिज़नेस, सेल्स एंड मार्केटिंग और इन्वेंटरी गाइडेंस दी जाती है।",
+    q12:"स्टोर के लिए आवेदन कैसे करें?", a12:"इस पेज पर दिए गए आवेदन फॉर्म को भरें, या iYouth टीम से व्हाट्सएप/कॉल के ज़रिए संपर्क करें।",
+    q13:"लोन/सरकारी योजना के बारे में गाइडेंस मिल सकती है?", a13:"इस बारे में जानकारी आवेदन प्रक्रिया के दौरान बताई जाएगी।",
+    apply_eyebrow:"आवेदन करें", apply_h2:"iYouth Store की उपलब्धता जांचें",
+    apply_p:"फॉर्म भरें और iYouth टीम आपके ग्राम पंचायत में उपलब्धता के बारे में संपर्क करेगी।",
+    lbl_name:"पूरा नाम", lbl_mobile:"मोबाइल नंबर", lbl_wa:"व्हाट्सएप नंबर", lbl_dist:"जिला",
+    lbl_block:"ब्लॉक", lbl_gp:"ग्राम पंचायत", lbl_exist:"मौजूदा बिज़नेस?", opt_no:"नहीं", opt_yes:"हां",
+    lbl_format:"पसंदीदा स्टोर फॉर्मेट", opt_basic:"बेसिक स्टोर – ₹3.5 लाख", opt_standard:"स्टैंडर्ड स्टोर – ₹5 लाख",
+    opt_guidance:"गाइडेंस चाहिए", lbl_msg:"संदेश / आवश्यकता", submit_btn:"iYouth Store की उपलब्धता जांचें",
+    foot_quicklinks:"क्विक लिंक्स", foot_bizopp:"बिज़नेस अवसर", foot_contact:"संपर्क",
+    foot_copyright:"© 2026 iYouth Store. सर्वाधिकार सुरक्षित।",
+    foot_privacy:"गोपनीयता नीति", foot_terms:"नियम और शर्तें", foot_disclaimer:"अस्वीकरण"
+  }
+};
+
+window.iyouthCurrentLang = 'en';
+function setLang(lang){
+  var dict = translations[lang] || translations.en;
+  document.querySelectorAll('[data-i18n]').forEach(function(el){
+    var key = el.getAttribute('data-i18n');
+    if(dict[key] !== undefined){ el.textContent = dict[key]; }
+  });
+  document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+    b.classList.toggle('active', b.getAttribute('data-lang-btn') === lang);
+  });
+  document.documentElement.lang = (lang === 'hi') ? 'hi' : 'en';
+  window.iyouthCurrentLang = lang;
+  try{ localStorage.setItem('iyouth_lang', lang); }catch(e){}
+}
+document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+  b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang-btn')); });
+});
+var savedLang = 'en';
+try{ savedLang = localStorage.getItem('iyouth_lang') || 'en'; }catch(e){}
+setLang(savedLang);
+</script>
+</body>
+</html>
