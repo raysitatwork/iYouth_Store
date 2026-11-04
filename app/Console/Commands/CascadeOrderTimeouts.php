@@ -17,8 +17,7 @@ class CascadeOrderTimeouts extends Command
     public function handle()
     {
         $cutoffTime = now()->subMinutes(15);
-
-        // Find orders whose currently assigned seller has timed out
+        
         $orderIds = DB::table('orders')
             ->join('order_seller_queue', function ($join) {
                 $join->on('orders.id', '=', 'order_seller_queue.order_id')
@@ -28,29 +27,32 @@ class CascadeOrderTimeouts extends Command
             ->where('order_seller_queue.status', 'pending')
             ->whereNotNull('order_seller_queue.assigned_at')
             ->where('order_seller_queue.assigned_at', '<=', $cutoffTime)
+            ->distinct()
             ->pluck('orders.id');
 
         $processed = 0;
+        $adminAssigned = 0;
 
         foreach ($orderIds as $orderId) {
 
             try {
 
-                DB::transaction(function () use ($orderId, $cutoffTime, &$processed) {
+                $result = DB::transaction(function () use ($orderId, $cutoffTime) {
 
+                    // Lock order
                     $order = Order::where('id', $orderId)
                         ->lockForUpdate()
                         ->first();
 
-                    if (!$order || $order->status !== 'pending_acceptance') {
-                        return;
+                    if (
+                        !$order ||
+                        $order->status !== 'pending_acceptance' ||
+                        !$order->seller_id
+                    ) {
+                        return 'skipped';
                     }
 
-                    if (!$order->seller_id) {
-                        return;
-                    }
-
-                    // Lock the current seller queue row
+                    // Get current seller queue
                     $currentQueue = OrderSellerQueue::where('order_id', $order->id)
                         ->where('seller_id', $order->seller_id)
                         ->where('status', 'pending')
@@ -62,29 +64,30 @@ class CascadeOrderTimeouts extends Command
                         !$currentQueue->assigned_at ||
                         $currentQueue->assigned_at->gt($cutoffTime)
                     ) {
-                        return;
+                        return 'skipped';
                     }
-
+                    
                     $currentQueue->status = 'timed_out';
                     $currentQueue->save();
 
-                    // Find next seller according to priority
+                    // Find next pending seller by priority
                     $nextSeller = OrderSellerQueue::where('order_id', $order->id)
                         ->where('status', 'pending')
                         ->where('priority', '>', $currentQueue->priority)
-                        ->orderBy('priority')
+                        ->orderBy('priority', 'asc')
                         ->lockForUpdate()
                         ->first();
 
+                    // Assign next seller
                     if ($nextSeller) {
 
-                        // Assign order to next seller
-                        $order->seller_id = $nextSeller->seller_id;
-                        $order->status = 'pending_acceptance';
-                        $order->save();
                         $nextSeller->assigned_at = now();
                         $nextSeller->save();
 
+                        $order->seller_id = $nextSeller->seller_id;
+                        $order->status = 'pending_acceptance';
+                        $order->save();
+                        
                         $order->orderDetails()->update([
                             'seller_id' => $nextSeller->seller_id
                         ]);
@@ -93,38 +96,52 @@ class CascadeOrderTimeouts extends Command
                             'order_id' => $order->id,
                             'previous_seller' => $currentQueue->seller_id,
                             'next_seller' => $nextSeller->seller_id,
-                            'priority' => $nextSeller->priority
+                            'priority' => $nextSeller->priority,
                         ]);
 
-                    } else {
-
-                        // All sellers have timed out
-                        $order->seller_id = null;
-                        $order->status = 'failed';
-                        $order->save();
-
-                        Log::critical('Order cascade failed: All sellers timed out', [
-                            'order_id' => $order->id,
-                            'last_seller' => $currentQueue->seller_id
-                        ]);
-
-                        // TODO: Trigger your Admin notification/email here.
+                        return 'reassigned';
                     }
 
-                    $processed++;
+                    $order->seller_id = null;
+                    $order->status = 'failed';
+                    $order->save();
+                    
+                    $order->orderDetails()->update([
+                        'seller_id' => null
+                    ]);
+
+                    Log::critical('Order transferred to Admin', [
+                        'order_id' => $order->id,
+                        'previous_seller' => $currentQueue->seller_id,
+                        'last_priority' => $currentQueue->priority,
+                    ]);
+
+                    return 'admin';
 
                 }, 3);
+
+                if ($result === 'reassigned') {
+                    $processed++;
+                } elseif ($result === 'admin') {
+                    $processed++;
+                    $adminAssigned++;
+                }
 
             } catch (\Throwable $e) {
 
                 Log::error('Order Cascade Timeout Error', [
                     'order_id' => $orderId,
-                    'error' => $e->getMessage()
+                    'error' => $e->getMessage(),
+                    'file' => $e->getFile(),
+                    'line' => $e->getLine(),
                 ]);
+
             }
         }
 
-        $this->info("Cascade timeout completed. Processed: {$processed}");
+        $this->info("Cascade timeout completed.");
+        $this->info("Processed: {$processed}");
+        $this->info("Assigned to Admin: {$adminAssigned}");
 
         return Command::SUCCESS;
     }
