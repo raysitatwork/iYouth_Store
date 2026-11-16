@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\OTPVerificationController;
 use App\Http\Requests\SellerRegistrationRequest;
 use App\Models\AffiliateConfig;
 use App\Models\Block;
@@ -130,7 +129,7 @@ class ShopController extends Controller
     {
         return DB::transaction(function () use ($districtId, $blockId, $subDistrictId) {
 
-      
+
 
             $district = City::find($districtId);
 
@@ -141,7 +140,7 @@ class ShopController extends Controller
 
             $districtCode = strtoupper(trim($district->district_code));
 
-   
+
             $districtCode = preg_replace('/^CG/i', '', $districtCode);
 
 
@@ -190,7 +189,8 @@ class ShopController extends Controller
         // $subDistrict = SubDistrict::where('id', $request->sub_district)->value('name');
 
         $user = new User;
-        $user->user_type = $request->user_type;
+        // $user->user_type = $request->user_type;
+        $user->user_type = "seller";
         $user->name = $request->name;
         $user->email = $request->email;
         $user->phone = $request->phone;
@@ -199,7 +199,7 @@ class ShopController extends Controller
         // $user->district = $district;
         // $user->block = $block;
         // $user->sub_district = $subDistrict;
-           $user->district = $request->district;
+        $user->district = $request->district;
         $user->block = $request->block;
         $user->sub_district = $request->sub_district;
         $user->city = $request->city;
@@ -240,24 +240,23 @@ class ShopController extends Controller
                 } catch (\Exception $e) {
                 }
             }
-            
-//           $phone_number = $request->phone;
-//           $message = '🙏 iYouth Store से संपर्क करने के लिए धन्यवाद!
 
-// आपका रजिस्ट्रेशन सफलतापूर्वक प्राप्त हो गया है। हमारी टीम आपसे बहुत जल्द संपर्क करेगी और आपको आगे की प्रक्रिया के बारे में पूरी जानकारी देगी।
+            $phone_number = $request->phone;
+            $message = '🙏 iYouth Store से संपर्क करने के लिए धन्यवाद!
 
-// iYouth Store के साथ अपनी बिज़नेस यात्रा शुरू करने के लिए धन्यवाद! 🚀';
+            आपका रजिस्ट्रेशन सफलतापूर्वक प्राप्त हो गया है। हमारी टीम आपसे बहुत जल्द संपर्क करेगी और आपको आगे की प्रक्रिया के बारे में पूरी जानकारी देगी।
 
-            // $url = 'https://wa.divineinfosec.com/send?' . http_build_query([
-            //     // 'api_key' => 'sk_live_fcabbd6823bd484bb9a52141c8731b72',
-            //     'api_key' => 'sk_live_fcabbd6823bd484bb9a52141c8731b72',
-            //     'phone'   => '91' . $phone_number,
-            //     'text'    => $message,
-            // ]);
-            
+            iYouth Store के साथ अपनी बिज़नेस यात्रा शुरू करने के लिए धन्यवाद! 🚀';
 
-            // $response = Http::get($url);
-            
+            $url = 'https://wa.divineinfosec.com/send?' . http_build_query([
+               'api_key' => config('services.whatsapp.api_key'),
+                'phone'   => '91' . $phone_number,
+                'text'    => $message,
+            ]);
+
+
+            $response = Http::get($url);
+
 
             flash(translate('Your Shop has been created successfully! Your seller account is under review. We will notify you once approved. '))->success();
             return redirect()->route('home');
@@ -338,16 +337,6 @@ class ShopController extends Controller
                 EmailUtility::email_verification_for_registration_seller('email_verification_for_registration_seller', $email, $verificationCode);
             } catch (\Exception $e) {
                 $success = 0;
-            }
-        } else {
-            if (addon_is_activated('otp_system')) {
-                $sms_template   = SmsTemplate::where('identifier', 'phone_number_verification')->first();
-                $sms_body       = $sms_template->sms_body;
-                $sms_body       = str_replace('[[code]]', $verificationCode, $sms_body);
-                $sms_body       = str_replace('[[site_name]]', env('APP_NAME'), $sms_body);
-                $template_id    = $sms_template->template_id;
-
-                (new SendSmsService())->sendSMS($phone, env('APP_NAME'), $sms_body, $template_id);
             }
         }
 
