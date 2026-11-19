@@ -18,32 +18,6 @@ class NagadUtility {
         return $randomString;
     }
 
-    /**
-     * Generate public key
-     */
-    public static function EncryptDataWithPublicKey($data)
-    {
-        $pgPublicKey = env('NAGAD_PG_PUBLIC_KEY');
-        $public_key = "-----BEGIN PUBLIC KEY-----\n" . $pgPublicKey . "\n-----END PUBLIC KEY-----";
-        // echo $public_key;
-        // exit();
-        $key_resource = openssl_get_publickey($public_key);
-        openssl_public_encrypt($data, $crypttext, $key_resource);
-        return base64_encode($crypttext);
-    }
-
-    /**
-     * Generate signature
-     */
-    public static function SignatureGenerate($data)
-    {
-        $merchantPrivateKey = env('NAGAD_MERCHANT_PRIVATE_KEY');
-        $private_key = "-----BEGIN RSA PRIVATE KEY-----\n" . $merchantPrivateKey . "\n-----END RSA PRIVATE KEY-----";
-        // echo $private_key;
-        // exit();
-        openssl_sign($data, $signature, $private_key, OPENSSL_ALGO_SHA256);
-        return base64_encode($signature);
-    }
 
     /**
      * get clinet ip
@@ -68,13 +42,6 @@ class NagadUtility {
         return $ipaddress;
     }
 
-    public static function DecryptDataWithPrivateKey($crypttext)
-    {
-        $merchantPrivateKey = env('NAGAD_MERCHANT_PRIVATE_KEY');
-        $private_key = "-----BEGIN RSA PRIVATE KEY-----\n" . $merchantPrivateKey . "\n-----END RSA PRIVATE KEY-----";
-        openssl_private_decrypt(base64_decode($crypttext), $plain_text, $private_key);
-        return $plain_text;
-    }
 
     public static function HttpPostMethod($PostURL, $PostData)
     {

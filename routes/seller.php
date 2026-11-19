@@ -3,6 +3,7 @@
 use App\Http\Controllers\AizUploadController;
 use App\Http\Controllers\Seller\DashboardController;
 use App\Http\Controllers\Seller\PurchaseController;
+use App\Http\Controllers\Seller\ShopController;
 use App\Http\Controllers\Seller\OrderController;
 use App\Http\Controllers\ProfileUpdateRequestController;
 use App\Http\Controllers\Seller\ProfileController;
@@ -85,7 +86,7 @@ Route::group(['namespace' => 'App\Http\Controllers\Seller', 'prefix' => 'seller'
     Route::resource('note', NoteController::class);
     Route::controller(NoteController::class)->group(function () {
         Route::get('/note/edit/{id}', 'edit')->name('note.edit');
-        Route::get('note/delete/{note}', 'destroy')->name('note.delete');
+       Route::delete('note/delete/{note}', 'destroy')->name('note.delete');
     });
 
     // product assign history route 

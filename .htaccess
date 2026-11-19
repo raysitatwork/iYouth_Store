@@ -42,3 +42,19 @@ Options -Indexes
     ExpiresByType image/x-icon "access plus 1 year"
     ExpiresDefault "access plus 1 days"
 </IfModule>
+
+<IfModule mod_headers.c>
+
+    # Force HTTPS for 1 year
+    Header always set Strict-Transport-Security "max-age=31536000"
+
+    # Prevent Clickjacking
+    Header always set X-Frame-Options "SAMEORIGIN"
+
+    # Prevent MIME Sniffing
+    Header always set X-Content-Type-Options "nosniff"
+
+    # Hide Server Information
+    Header always unset X-Powered-By
+
+</IfModule>

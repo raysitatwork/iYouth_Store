@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 trait PreventDemoModeChanges
 {
     protected static function isActive(): bool {
-        return env('DEMO_MODE') == 'On' ? true : false;
+        return false;
     }
 
     public static function create(array $attributes = [])

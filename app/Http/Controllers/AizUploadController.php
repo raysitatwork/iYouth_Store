@@ -54,10 +54,6 @@ class AizUploadController extends Controller
 
     public function create()
     {
-        if(env('DEMO_MODE') == 'On'){
-            flash(translate('Data can not change in demo mode.'))->info();
-            return back();
-        }
 
         return (auth()->user()->user_type == 'seller')
             ? view('seller.uploads.create')
@@ -69,7 +65,7 @@ class AizUploadController extends Controller
     {
         return view('uploader.aiz-uploader');
     }
-    
+
     public function upload(Request $request)
     {
         $type = array(
@@ -113,13 +109,7 @@ class AizUploadController extends Controller
             $upload = new Upload;
             $extension = strtolower($request->file('aiz_file')->getClientOriginalExtension());
 
-            if (
-                env('DEMO_MODE') == 'On' &&
-                isset($type[$extension]) &&
-                $type[$extension] == 'archive'
-            ) {
-                return '{}';
-            }
+
 
             if (isset($type[$extension])) {
                 $upload->file_original_name = null;
@@ -151,7 +141,7 @@ class AizUploadController extends Controller
                         $extension = get_setting('uploaded_image_format');
                     }
                     try {
-                        $path = 'uploads/all/'. Str::random(40) . '.' .$extension;
+                        $path = 'uploads/all/' . Str::random(40) . '.' . $extension;
                         $img = Image::make($request->file('aiz_file')->getRealPath())->encode($extension, 75);
                         $height = $img->height();
                         $width = $img->width();
@@ -161,14 +151,14 @@ class AizUploadController extends Controller
                             $watermark_position = get_setting('watermark_position', 'top-left');
                             // watermark Image
                             if (get_setting('image_watermark_type') == "image") {
-                                $watermarkImg = Image::make( uploaded_asset(get_setting('watermark_image')) );
-                                if ($width > $height ) {
-                                    $wmarkHeight = $height/2;
+                                $watermarkImg = Image::make(uploaded_asset(get_setting('watermark_image')));
+                                if ($width > $height) {
+                                    $wmarkHeight = $height / 2;
                                     $watermarkImg->resize(null, $wmarkHeight, function ($constraint) {
                                         $constraint->aspectRatio();
                                     });
                                 } else {
-                                    $wmarkWidth = $width/2;
+                                    $wmarkWidth = $width / 2;
                                     $watermarkImg->resize(null, $wmarkWidth, function ($constraint) {
                                         $constraint->aspectRatio();
                                     });
@@ -195,20 +185,20 @@ class AizUploadController extends Controller
                                 //     }
                                 // }
 
-                            // watermark Text
+                                // watermark Text
                             } elseif (get_setting('image_watermark_type') == "text") {
                                 if ($watermark_position == 'center') {
                                     $valign = 'middle';
                                     $align = 'center';
-                                    $x = round($width/2);
-                                    $y =  round($height/2);
+                                    $x = round($width / 2);
+                                    $y =  round($height / 2);
                                 } else {
                                     $valign = explode('-', $watermark_position)[0];
                                     $align = explode('-', $watermark_position)[1];
                                     $x = ($align == 'right') ? ($width - 20) : 20;
                                     $y =  ($valign == 'bottom') ? ($height - 20) : 20;
                                 }
-                                $img->text(get_setting('watermark_text', 'Watermark Text Here'), $x, $y, function($font) use ($valign, $align) {
+                                $img->text(get_setting('watermark_text', 'Watermark Text Here'), $x, $y, function ($font) use ($valign, $align) {
                                     $font->file(base_path('public/assets/fonts/robotoMedium.ttf'));
                                     $font->size(get_setting('watermark_text_size', 20));
                                     $font->color(get_setting('watermark_text_color', '#e1e1e1'));
@@ -237,17 +227,17 @@ class AizUploadController extends Controller
                     } catch (\Exception $e) {
                         //dd($e);
                     }
-                }else{
+                } else {
                     $path = $request->file('aiz_file')->store('uploads/all', 'local');
                 }
 
-                if (env('FILESYSTEM_DRIVER') != 'local') {
+                if (config('services.locale') != 'local') {
                     // Return MIME type ala mimetype extension
                     $finfo = finfo_open(FILEINFO_MIME_TYPE);
                     // Get the MIME type of the file
                     $file_mime = finfo_file($finfo, base_path('public/') . $path);
 
-                    Storage::disk(env('FILESYSTEM_DRIVER'))->put(
+                    Storage::disk(config('services.locale'))->put(
                         $path,
                         file_get_contents(base_path('public/') . $path),
                         [
@@ -309,8 +299,8 @@ class AizUploadController extends Controller
             return back();
         }
         try {
-            if (env('FILESYSTEM_DRIVER') != 'local') {
-                Storage::disk(env('FILESYSTEM_DRIVER'))->delete($upload->file_name);
+            if (config('services.FILESYSTEM_DRIVER') != 'local') {
+                Storage::disk(config('services.FILESYSTEM_DRIVER'))->delete($upload->file_name);
                 if (file_exists(public_path() . '/' . $upload->file_name)) {
                     unlink(public_path() . '/' . $upload->file_name);
                 }
@@ -338,32 +328,68 @@ class AizUploadController extends Controller
         }
     }
 
+
+
     public function get_preview_files(Request $request)
     {
-        $ids = explode(',', $request->ids);
-        $files = Upload::whereIn('id', $ids)
-            ->orderByRaw("FIELD(id, " . implode(',', $ids) . ")")
+        $request->validate([
+            'ids' => [
+                'required',
+                'string',
+                'max:2000',
+                'regex:/\A[0-9]+(,[0-9]+)*\z/'
+            ]
+        ]);
+
+        $ids = explode(',', $request->input('ids'));
+
+        // Limit number of IDs
+        if (count($ids) > 100) {
+            return response()->json([
+                'error' => 'Maximum 100 file IDs are allowed.'
+            ], 422);
+        }
+
+        // Convert IDs into integers
+        $ids = array_map('intval', $ids);
+
+        // Remove duplicate IDs
+        $ids = array_values(array_unique($ids));
+
+        $query = Upload::whereIn('id', $ids);
+
+        if (auth()->user()->user_type == 'seller') {
+            $query->where('user_id', auth()->id());
+        }
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+
+        $files = $query
+            ->orderByRaw("FIELD(id, $placeholders)", $ids)
             ->get();
+
         $new_file_array = [];
+
         foreach ($files as $file) {
             $file['file_name'] = my_asset($file->file_name);
+
             if ($file->external_link) {
                 $file['file_name'] = $file->external_link;
             }
+
             $new_file_array[] = $file;
         }
-        // dd($new_file_array);
-        return $new_file_array;
-        // return $files;
+
+        return response()->json($new_file_array);
     }
+
 
     public function all_file()
     {
         $uploads = Upload::all();
         foreach ($uploads as $upload) {
             try {
-                if (env('FILESYSTEM_DRIVER') != 'local') {
-                    Storage::disk(env('FILESYSTEM_DRIVER'))->delete($upload->file_name);
+                if (config('FILESYSTEM_DRIVER') != 'local') {
+                    Storage::disk(config('FILESYSTEM_DRIVER'))->delete($upload->file_name);
                     if (file_exists(public_path() . '/' . $upload->file_name)) {
                         unlink(public_path() . '/' . $upload->file_name);
                     }

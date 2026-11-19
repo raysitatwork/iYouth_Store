@@ -7,7 +7,6 @@ use MyFatoorah\Library\PaymentMyfatoorahApiV2;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\CustomerPackageController;
 use App\Http\Controllers\WalletController;
-use App\Http\Controllers\SellerPackageController;
 use App\Models\CombinedOrder;
 use App\Models\CustomerPackage;
 use App\Models\Order;
@@ -23,12 +22,7 @@ class MyfatoorahController extends Controller
     /**
      * create MyFatoorah object
      */
-    public function __construct()
-    {
 
-        // If you want to set the credentials and the mode manually.
-        $this->mfObj = new PaymentMyfatoorahApiV2(env('MYFATOORAH_TOKEN'), env('MYFATOORAH_COUNTRY_ISO'), get_setting('myfatoorah_sandbox') == 1 ? true : false);
-    }
 
     /**
      * Create MyFatoorah invoice 

@@ -15,39 +15,39 @@ use Illuminate\Support\Facades\DB;
 
 class PurchaseController extends Controller
 {
-   public function index(Request $request)
-{
-    $categories = \App\Models\Category::where('parent_id', 0)->get();
+    public function index(Request $request)
+    {
+        $categories = \App\Models\Category::where('parent_id', 0)->get();
 
-    $query = Product::query()
-        ->leftJoin('seller_products as sp', function ($join) {
-            $join->on('products.id', '=', 'sp.product_id')
-                ->where('sp.seller_id', auth()->id());
-        })
-        ->where('products.added_by', 'admin')
-        ->select(
-            'products.*',
-            'sp.stock as product_stock'
-        )
-        ->isApprovedPublished();
+        $query = Product::query()
+            ->leftJoin('seller_products as sp', function ($join) {
+                $join->on('products.id', '=', 'sp.product_id')
+                    ->where('sp.seller_id', auth()->id());
+            })
+            ->where('products.added_by', 'admin')
+            ->select(
+                'products.*',
+                'sp.stock as product_stock'
+            )
+            ->isApprovedPublished();
 
-    if ($request->filled('category_id')) {
-        $query->where(
-            'products.category_id',
-            $request->category_id
+        if ($request->filled('category_id')) {
+            $query->where(
+                'products.category_id',
+                $request->category_id
+            );
+        }
+
+        $products = $query
+            ->latest('products.created_at')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view(
+            'seller.buy_product.index',
+            compact('products', 'categories')
         );
     }
-    
-    $products = $query
-        ->latest('products.created_at')
-        ->paginate(20)
-        ->withQueryString();
-
-    return view(
-        'seller.buy_product.index',
-        compact('products', 'categories')
-    );
-}
 
     public function comming_soon()
     {
@@ -55,7 +55,7 @@ class PurchaseController extends Controller
             ->where('coming_soon', 1)
             ->orderBy('id', 'desc')
             ->get();
-        return view('seller.buy_product.comming_soon',compact('coming_soon_products'));
+        return view('seller.buy_product.comming_soon', compact('coming_soon_products'));
     }
 
 
@@ -128,39 +128,6 @@ class PurchaseController extends Controller
 
         return view('seller.buy_product.cart', compact('carts'));
     }
-
-    // public function updateCart(Request $request)
-    // {
-    //     $cart = Cart::where('user_id', auth()->id())
-    //         ->where('id', $request->cart_id)
-    //         ->first();
-
-    //     if (!$cart) {
-    //         return response()->json([
-    //             'status' => false,
-    //             'message' => 'Cart item not found'
-    //         ]);
-    //     }
-
-    //     $product = $cart->product;
-    //     $stock = $product->stocks->sum('qty');
-
-    //     if ($request->qty > $stock) {
-    //         return response()->json([
-    //             'status' => false,
-    //             'message' => 'Stock not available'
-    //         ]);
-    //     }
-
-    //     $cart->update([
-    //         'quantity' => $request->qty
-    //     ]);
-
-    //     return response()->json([
-    //         'status' => true,
-    //         'message' => 'Cart updated'
-    //     ]);
-    // }
 
     public function updateCart(Request $request)
     {
@@ -236,101 +203,6 @@ class PurchaseController extends Controller
             'message' => 'Removed from cart'
         ]);
     }
-
-    // public function checkout()
-    // {
-
-
-    //     $shop = Shop::where('user_id', auth()->id())->firstOrFail();
-    //     if ($shop->verification_status != 1 or $shop->registration_approval != 1) {
-
-    //         return response()->json([
-    //             'status' => false,
-    //             'message' => 'your account is not authorized to buy products now. Please contact admin.',
-    //         ]);
-    //     }
-
-    //     try {
-    //         DB::beginTransaction();
-    //         $seller = Auth::user();
-    //         $carts = Cart::where('user_id', $seller->id)->get();
-
-    //         if ($carts->isEmpty()) {
-    //             return response()->json([
-    //                 'status' => false,
-    //                 'message' => 'Cart is empty'
-    //             ]);
-    //         }
-    //         $total = 0;
-    //         foreach ($carts as $cart) {
-    //             $total += $cart->price * $cart->quantity;
-    //         }
-
-    //         $combined_order_id = DB::table('combined_orders')->insertGetId([
-
-    //             'user_id' => $seller->id,
-
-    //             'shipping_address' => null,   // optional
-
-    //             'grand_total' => $total,
-
-    //             'created_at' => now(),
-
-    //             'updated_at' => now()
-
-    //         ]);
-
-
-    //         $order = new Order();
-    //         $order->user_id = $seller->id;
-    //         $order->seller_id = $carts->first()->owner_id;
-    //         $order->combined_order_id = $combined_order_id;
-    //         $order->shipping_type = "home_delivery";
-    //         $order->order_from = "seller_panel";
-    //         $order->pickup_point_id = 0;
-    //         $order->payment_status = "unpaid";
-    //         $order->delivery_status = "pending";
-    //         $order->grand_total = $total;
-    //         $order->coupon_discount = 0;
-    //         $order->code = date('YmdHis');
-    //         $order->date = time();
-    //         $order->save();
-
-    //         // ORDER DETAILS
-
-    //         foreach ($carts as $cart) {
-    //             $detail = new OrderDetail();
-    //             $detail->order_id = $order->id;
-    //             $detail->seller_id = $cart->owner_id;
-    //             $detail->product_id = $cart->product_id;
-    //             $detail->variation = $cart->variation;
-    //             $detail->price = $cart->price;
-    //             $detail->quantity = $cart->quantity;
-    //             $detail->tax = 0;
-    //             $detail->shipping_cost = 0;
-    //             $detail->payment_status = "unpaid";
-    //             $detail->delivery_status = "pending";
-    //             $detail->save();
-    //         }
-
-    //         // Clear Cart
-
-    //         Cart::where('user_id', $seller->id)->delete();
-    //         DB::commit();
-
-    //         return response()->json([
-    //             'status' => true,
-    //             'message' => 'Order placed successfully'
-    //         ]);
-    //     } catch (\Exception $e) {
-    //         DB::rollback();
-    //         return response()->json([
-    //             'status' => false,
-    //             'message' => $e->getMessage()
-    //         ]);
-    //     }
-    // }
-
 
     public function checkout()
     {
@@ -461,7 +333,13 @@ class PurchaseController extends Controller
         $request->validate([
             'utr' => 'required|string|max:150',
             'payment_date' => 'required|date',
-            'screenshot' => 'required|file|mimes:jpg,jpeg,png,pdf|max:4096',
+            'screenshot' => [
+                'required',
+                'file',
+                'mimes:jpg,jpeg,png,pdf',
+                'mimetypes:image/jpeg,image/png,application/pdf',
+                'max:4096',
+            ],
             'order_id' => 'required|exists:orders,id'
         ]);
 
@@ -469,10 +347,10 @@ class PurchaseController extends Controller
 
         try {
 
-
             $screenshotPath = null;
 
             if ($request->hasFile('screenshot')) {
+
                 $directory = public_path('uploads/all/seller-payments');
 
                 if (!file_exists($directory)) {
@@ -480,7 +358,11 @@ class PurchaseController extends Controller
                 }
 
                 $file = $request->file('screenshot');
-                $fileName = 'payment-' . time() . '.' . $file->getClientOriginalExtension();
+
+                // Generate unpredictable filename
+                $fileName = 'payment-' . \Illuminate\Support\Str::random(40)
+                    . '.' . $file->extension();
+
                 $file->move($directory, $fileName);
 
                 $screenshotPath = 'uploads/all/seller-payments/' . $fileName;
@@ -505,7 +387,9 @@ class PurchaseController extends Controller
 
             DB::rollBack();
 
-            return back()->with('error', $e->getMessage());
+            \Log::error('Seller payment upload error: ' . $e->getMessage());
+
+            return back()->with('error', 'Payment submission failed. Please try again.');
         }
     }
 }

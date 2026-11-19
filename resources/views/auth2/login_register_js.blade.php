@@ -126,11 +126,4 @@
             $('.loginForm').attr('action', url);
         }
 
-        function toggleLoginPassOTP() {
-            $('.password-login-block').addClass('d-none');
-            $('.submit-button').html('{{ translate('Login With OTP') }}');
-
-            var url = '{{ route('send-otp') }}';
-            $('.loginForm').attr('action', url);
-        }
     </script> 

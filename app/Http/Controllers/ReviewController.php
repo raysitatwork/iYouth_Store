@@ -57,9 +57,7 @@ class ReviewController extends Controller
     public function detailReviews(Request $request, $productId)
     {
         $product = Product::whereId($productId)->first();
-        if (env('DEMO_MODE') != 'On') {
-            $product->reviews()->update(['viewed' => 1]);
-        }
+    
         $reviewType = $request->review_type == null ? 'real' :  $request->review_type;
         $reviews = $product->reviews()->whereType($reviewType)->paginate(15);
         $customerReviewCount = $reviewType == 'real' ? $reviews->count() : $product->reviews()->whereType('real')->count();

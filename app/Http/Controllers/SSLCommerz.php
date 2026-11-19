@@ -31,9 +31,7 @@ class SSLCommerz
                 define("SSLCZ_IS_SANDBOX", false);
             }
 
-            $this->setSSLCommerzMode((SSLCZ_IS_SANDBOX) ? 1 : 0);
-            $this->store_id = env('SSLCZ_STORE_ID');
-            $this->store_pass = env('SSLCZ_STORE_PASSWD');
+           
         }
         $this->sslc_submit_url = "https://" . $this->sslc_mode . ".sslcommerz.com/gwprocess/v3/api.php";
         $this->sslc_validation_url = "https://" . $this->sslc_mode . ".sslcommerz.com/validator/api/validationserverAPI.php";

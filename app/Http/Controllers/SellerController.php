@@ -208,7 +208,7 @@ class SellerController extends Controller
 
         $seller = Shop::where('user_id', $id)->first();
         // $sellerProducts = SellerProduct::where('seller_id', $id)->with('product')->get();
-            $sellerProducts = SellerProduct::where('seller_id', $id)->whereHas('product')->with('product')->get();
+        $sellerProducts = SellerProduct::where('seller_id', $id)->whereHas('product')->with('product')->get();
         return view('backend.sellers.inventory_detail', compact('sellerProducts', 'seller'));
     }
 
@@ -240,41 +240,53 @@ class SellerController extends Controller
     }
 
 
-
     public function store(Request $request)
     {
         $request->validate(
             [
-                'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5048',
-                'name' => 'required|max:255',
+                'image' => [
+                    'nullable',
+                    'file',
+                    'image',
+                    'mimes:jpg,jpeg,png,webp',
+                    'mimetypes:image/jpeg,image/png,image/webp',
+                    'max:5048'
+                ],
+
+                'name' => 'required|string|max:255',
                 'email' => 'required|email|unique:users,email',
                 'password' => 'required|min:6|confirmed',
+
                 'state' => 'required',
                 'district_id' => 'required',
                 'block_id' => 'required',
                 'sub_district_id' => 'required',
-                'city' => 'required|max:255',
-                'gender' => 'nullable|max:50',
-                'father_husband_name' => 'nullable|max:255',
+                'city' => 'required|string|max:255',
+
+                'gender' => 'nullable|string|max:50',
+                'father_husband_name' => 'nullable|string|max:255',
                 'dob' => 'nullable|date',
                 'age' => 'nullable|max:10',
                 'aadhaar' => 'nullable|max:50',
                 'pan' => 'nullable|max:50',
-                'address' => 'nullable|max:500',
+                'address' => 'nullable|string|max:500',
                 'postal_code' => 'nullable|max:20',
                 'phone' => 'nullable|max:20',
                 'alternate_phone' => 'nullable|max:20',
                 'whatsapp_number' => 'nullable|max:20',
                 'qualification' => 'nullable|max:255',
                 'experience' => 'nullable|max:255',
+
                 'shop_address' => 'nullable|max:500',
                 'shop_size' => 'nullable|max:100',
                 'rent_type' => 'nullable|max:100',
                 'monthly_rent' => 'nullable|max:100',
+
                 'bank_acc_no' => 'nullable|max:100',
                 'bank_name' => 'nullable|max:255',
                 'bank_acc_name' => 'nullable|max:255',
                 'bank_routing_no' => 'nullable|max:100',
+
                 'security_deposit' => 'nullable|max:100',
                 'payment_status' => 'nullable|max:100',
                 'payment_mode' => 'nullable|max:100',
@@ -285,39 +297,53 @@ class SellerController extends Controller
                 'email.required' => translate('Email is required'),
                 'email.email' => translate('Email must be a valid email address'),
                 'email.unique' => translate('An user exists with this email'),
-                // 'shop_name.max' => translate('Max 200 Character'),
-                // 'address.max' => translate('Max 255 Character'),
                 'password.required' => translate('Password is required'),
                 'password.confirmed' => translate('Password confirmation does not match'),
             ]
         );
 
+        $user = new User;
 
-        // if (User::where('email', $request->email)->first() != null) {
-        //     flash(translate('Email already exists!'))->error();
-        //     return back();
-        // }
-
-        $user           = new User;
-
+        // Secure Seller Image Upload
         if ($request->hasFile('image')) {
+
+            $image = $request->file('image');
+
+            // Detect actual MIME type
+            $mimeType = $image->getMimeType();
+
+            $allowedMimeTypes = [
+                'image/jpeg' => 'jpg',
+                'image/png'  => 'png',
+                'image/webp' => 'webp',
+            ];
+
+            if (!isset($allowedMimeTypes[$mimeType])) {
+                flash(translate('Invalid image file'))->error();
+                return back()->withInput();
+            }
+
+            // Create upload directory
             $uploadPath = public_path('uploads/users');
 
-            if (!file_exists($uploadPath)) {
+            if (!is_dir($uploadPath)) {
                 mkdir($uploadPath, 0755, true);
             }
 
-            $image = $request->file('image');
-            $imageName = time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
+            // Generate completely random filename
+            $imageName = bin2hex(random_bytes(24))
+                . '.' . $allowedMimeTypes[$mimeType];
 
+            // Move validated image
             $image->move($uploadPath, $imageName);
 
             $user->image = 'uploads/users/' . $imageName;
         }
 
-        $user->name     = $request->name;
-        $user->email    = $request->email;
+        $user->name = $request->name;
+        $user->email = $request->email;
         $user->user_type = "seller";
+
         $user->gender = $request->gender;
         $user->father_husband_name = $request->father_husband_name;
         $user->dob = $request->dob;
@@ -337,63 +363,47 @@ class SellerController extends Controller
         $user->block = $request->block_id;
         $user->sub_district = $request->sub_district_id;
         $user->city = $request->city;
+
         $user->email_verified_at = now();
-
-
 
         $user->password = Hash::make($request->password);
 
         if ($user->save()) {
-            $shop           = new Shop;
-            $shop->user_id  = $user->id;
+
+            $shop = new Shop;
+
+            $shop->user_id = $user->id;
             $shop->name = $request->name . "'s Shop";
             $shop->address = $request->shop_address;
             $shop->shop_size = $request->shop_size;
             $shop->rent_type = $request->rent_type;
             $shop->monthly_rent = $request->monthly_rent;
+
             $shop->bank_acc_no = $request->bank_acc_no;
             $shop->bank_name = $request->bank_name;
             $shop->bank_acc_name = $request->bank_acc_name;
             $shop->bank_routing_no = $request->bank_routing_no;
+
             $shop->security_deposit = $request->security_deposit;
             $shop->payment_status = $request->payment_status;
             $shop->payment_mode = $request->payment_mode;
+
             $shop->registration_approval = 1;
-            // $shop->shop_id = $this->generateLocationUniqueId($request->district_id, $request->block_id);
             $shop->shop_id = $request->shop_id;
+
             $shop->save();
 
-            // try {
-            //     EmailUtility::selelr_registration_email('registration_from_system_email_to_seller', $user, $password);
-            // } catch (\Exception $e) {
-            //     $shop->delete();
-            //     $user->delete();
-            //     flash(translate('Registration failed. Please try again later.'))->error();
-            //     return back();
-            // }
-
-            // Verification email send
-            // if (get_setting('email_verification') != 1) {
-            //     $user->email_verified_at = date('Y-m-d H:m:s');
-            //     $user->save();
-            // } else {
-            //     EmailUtility::email_verification($user, 'seller');
-            // }
-
-            // Seller Account Opening Email to Admin
-            // if ((get_email_template_data('seller_reg_email_to_admin', 'status') == 1)) {
-            //     try {
-            //         EmailUtility::selelr_registration_email('seller_reg_email_to_admin', $user, null);
-            //     } catch (\Exception $e) {
-            //     }
-            // }
-
             flash(translate('Seller has been added successfully'))->success();
+
             return back();
         }
+
         flash(translate('Something went wrong'))->error();
+
         return back();
     }
+
+
 
     private function generateLocationUniqueId($districtId, $blockId)
     {
@@ -524,15 +534,25 @@ class SellerController extends Controller
         $user = $shop->user;
 
         $request->validate([
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'name' => 'required|max:255',
+            'image' => [
+                'nullable',
+                'file',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'mimetypes:image/jpeg,image/png,image/webp',
+                'max:2048'
+            ],
+
+            'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email,' . $user->id,
             'password' => 'nullable|min:6|confirmed',
+
             'state' => 'required',
             'district_id' => 'required',
             'block_id' => 'required',
             'sub_district_id' => 'required',
-            'city' => 'required|max:255',
+            'city' => 'required|string|max:255',
+
             'gender' => 'nullable|max:50',
             'father_husband_name' => 'nullable|max:255',
             'dob' => 'nullable|date',
@@ -546,47 +566,69 @@ class SellerController extends Controller
             'whatsapp_number' => 'nullable|max:20',
             'qualification' => 'nullable|max:255',
             'experience' => 'nullable|max:255',
+
             'shop_address' => 'nullable|max:500',
             'shop_size' => 'nullable|max:100',
             'rent_type' => 'nullable|max:100',
             'monthly_rent' => 'nullable|max:100',
+
             'bank_acc_no' => 'nullable|max:100',
             'bank_name' => 'nullable|max:255',
             'bank_acc_name' => 'nullable|max:255',
             'bank_routing_no' => 'nullable|max:100',
+
             'security_deposit' => 'nullable|max:100',
             'payment_status' => 'nullable|max:100',
             'payment_mode' => 'nullable|max:100',
-            'latitude'  => 'nullable|numeric|between:-90,90',
+
+            'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180',
         ]);
 
+        $oldImage = null;
+        $newImagePath = null;
 
-
+        // Secure Seller Image Upload
         if ($request->hasFile('image')) {
-            if ($user->image) {
-                $oldImage = public_path($user->image);
 
-                if (file_exists($oldImage)) {
-                    unlink($oldImage);
-                }
+            $image = $request->file('image');
+
+            // Validate actual MIME type
+            $mimeType = $image->getMimeType();
+
+            $allowedMimeTypes = [
+                'image/jpeg' => 'jpg',
+                'image/png'  => 'png',
+                'image/webp' => 'webp',
+            ];
+
+            if (!isset($allowedMimeTypes[$mimeType])) {
+                flash(translate('Invalid image file'))->error();
+                return back()->withInput();
             }
 
             $uploadPath = public_path('uploads/users');
 
-            if (!file_exists($uploadPath)) {
+            if (!is_dir($uploadPath)) {
                 mkdir($uploadPath, 0755, true);
             }
 
-            $image = $request->file('image');
-            $imageName = time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
+            // Generate cryptographically random filename
+            $imageName = bin2hex(random_bytes(24))
+                . '.' . $allowedMimeTypes[$mimeType];
 
+            // Save new image
             $image->move($uploadPath, $imageName);
 
-            $user->image = 'uploads/users/' . $imageName;
+            $newImagePath = 'uploads/users/' . $imageName;
+
+            // Store old image path for deletion after successful update
+            $oldImage = $user->image;
+
+            $user->image = $newImagePath;
         }
 
-
+        // User Details
         $user->name = $request->name;
         $user->email = $request->email;
         $user->gender = $request->gender;
@@ -602,21 +644,19 @@ class SellerController extends Controller
         $user->whatsapp_number = $request->whatsapp_number;
         $user->qualification = $request->qualification;
         $user->experience = $request->experience;
+
         $user->state = $request->state;
         $user->district = $request->district_id;
         $user->block = $request->block_id;
         $user->sub_district = $request->sub_district_id;
         $user->city = $request->city;
-        $shop->latitude = $request->latitude;
-        $shop->longitude = $request->longitude;
 
         if ($request->filled('password')) {
             $user->password = Hash::make($request->password);
         }
-        /* Shop Details */
 
+        // Shop Details
         $shop->name = $request->name . "'s Shop";
-
         $shop->address = $request->shop_address;
         $shop->shop_size = $request->shop_size;
         $shop->rent_type = $request->rent_type;
@@ -631,17 +671,56 @@ class SellerController extends Controller
         $shop->payment_status = $request->payment_status;
         $shop->payment_mode = $request->payment_mode;
 
-        // Generate / Update Shop ID  
-        // $shop->shop_id = $this->generateLocationUniqueId($request->district_id, $request->block_id);
+        $shop->latitude = $request->latitude;
+        $shop->longitude = $request->longitude;
 
         $shop->shop_id = $request->shop_id;
-        $user->save();
-        $shop->save();
+
+        // Save user and shop
+        try {
+
+            \DB::transaction(function () use ($user, $shop) {
+
+                $user->save();
+                $shop->save();
+            });
+        } catch (\Throwable $e) {
+
+            // Remove newly uploaded image if database update fails
+            if ($newImagePath && file_exists(public_path($newImagePath))) {
+                unlink(public_path($newImagePath));
+            }
+
+            throw $e;
+        }
+
+        // Delete old image only after successful database update
+        if ($oldImage) {
+
+            $oldImagePath = public_path($oldImage);
+
+            $usersUploadPath = realpath(public_path('uploads/users'));
+            $oldImageRealPath = realpath($oldImagePath);
+
+            // Ensure only files inside uploads/users are deleted
+            if (
+                $usersUploadPath &&
+                $oldImageRealPath &&
+                strpos(
+                    $oldImageRealPath,
+                    $usersUploadPath . DIRECTORY_SEPARATOR
+                ) === 0 &&
+                is_file($oldImageRealPath)
+            ) {
+                unlink($oldImageRealPath);
+            }
+        }
 
         flash(translate('Seller has been updated successfully'))->success();
 
         return redirect()->route('sellers.index');
     }
+
 
     /**
      * Remove the specified resource from storage.

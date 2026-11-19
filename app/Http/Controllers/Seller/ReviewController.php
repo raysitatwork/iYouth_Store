@@ -32,9 +32,7 @@ class ReviewController extends Controller
 
     public function detailReviews(Request $request, $productId){
         $product = Product::whereId($productId)->first();
-        if (env('DEMO_MODE') != 'On') {
-            $product->reviews()->update(['viewed' => 1]);
-        }
+
         $reviews = $product->reviews()->paginate(15);
         return view('seller.product_review.review_details', compact('reviews', 'product'));
     }

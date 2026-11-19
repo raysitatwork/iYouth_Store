@@ -11,9 +11,10 @@ use Validator;
 
 class NoteController extends Controller
 {
-    public function __construct() {
+    public function __construct()
+    {
         $this->note_rules = [
-            'description' => ['required','max:900'],
+            'description' => ['required', 'max:900'],
         ];
 
         $this->note_messages = [
@@ -27,17 +28,17 @@ class NoteController extends Controller
      */
     public function index(Request $request)
     {
-        $sort_search =null;
+        $sort_search = null;
         $notes =  Note::where('user_id', auth()->id())
-                        ->orWhere(function ($query){
-                            $query->where('user_id', get_admin()->id)
-                            ->where('seller_access', 1);
-                        });
-        if ($request->has('search')){
+            ->orWhere(function ($query) {
+                $query->where('user_id', get_admin()->id)
+                    ->where('seller_access', 1);
+            });
+        if ($request->has('search')) {
             $sort_search = $request->search;
-            $notes = $notes->where('description', 'like', '%'.$sort_search.'%');
+            $notes = $notes->where('description', 'like', '%' . $sort_search . '%');
         }
-        $notes =  $notes->orderBy('created_at','desc')->paginate(10);
+        $notes =  $notes->orderBy('created_at', 'desc')->paginate(10);
         return view('seller.note.index', compact('notes', 'sort_search'));
     }
 
@@ -46,7 +47,7 @@ class NoteController extends Controller
      */
     public function create()
     {
-        if(!get_setting('seller_can_add_note')){
+        if (!get_setting('seller_can_add_note')) {
             flash(translate('The seller does not have permissions to add a note'))->error();
             return redirect()->route('seller.note.index');
         }
@@ -74,7 +75,7 @@ class NoteController extends Controller
         $note->description = $request->description;
         $note->save();
 
-        $note_translation = NoteTranslation::firstOrNew(['lang' => env('DEFAULT_LANGUAGE'), 'note_id' => $note->id]);
+        $note_translation = NoteTranslation::firstOrNew(['lang' => config('services.locale'), 'note_id' => $note->id]);
         $note_translation->description = $request->description;
         $note_translation->save();
 
@@ -114,10 +115,10 @@ class NoteController extends Controller
             flash(translate('Sorry! Something went wrong'))->error();
             return Redirect::back()->withErrors($validator);
         }
-        
+
         $note = Note::findOrFail($id);
         $note->note_type = $request->note_type;
-        if($request->lang == env("DEFAULT_LANGUAGE")){
+        if ($request->lang == config('services.locale')) {
             $note->description = $request->description;
         }
         $note->save();
@@ -134,11 +135,19 @@ class NoteController extends Controller
      * Remove the specified resource from storage.
      */
     public function destroy(Note $note)
-    {   
-        $note = Note::findOrFail($note->id);
+    {
+        // Check note ownership
+        if ($note->user_id != auth()->id()) {
+            abort(403, 'Unauthorized action.');
+        }
+
         $note->note_translations()->delete();
+
+        // Delete note
         $note->delete();
+
         flash(translate('Note has been deleted successfully!'))->success();
+
         return back();
     }
 }

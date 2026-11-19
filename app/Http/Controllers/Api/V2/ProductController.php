@@ -17,6 +17,7 @@ use App\Http\Resources\V2\ProductDetailCollection;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Http\Resources\V2\Seller\BrandCollection;
+
 class ProductController extends Controller
 {
     public function index()
@@ -31,7 +32,7 @@ class ProductController extends Controller
     public function product_details($slug, $user_id)
     {
         $product = Product::where('slug', $slug)->get();
-        if(get_setting('last_viewed_product_activation') == 1 && $user_id != null){
+        if (get_setting('last_viewed_product_activation') == 1 && $user_id != null) {
             lastViewedProducts($product[0]->id, $user_id);
         }
         return new ProductDetailCollection($product);
@@ -289,11 +290,14 @@ class ProductController extends Controller
             $case1 = $name . '%';
             $case2 = '%' . $name . '%';
 
-            $products->orderByRaw('CASE
-                WHEN name LIKE "'.$case1.'" THEN 1
-                WHEN name LIKE "'.$case2.'" THEN 2
-                ELSE 3
-                END');
+            $products->orderByRaw(
+                'CASE
+        WHEN name LIKE ? THEN 1
+        WHEN name LIKE ? THEN 2
+        ELSE 3
+    END',
+                [$case1, $case2]
+            );
         }
 
         if ($min != null && $min != "" && is_numeric($min)) {
@@ -355,8 +359,9 @@ class ProductController extends Controller
         return   $this->calc($product, $str, $request, $tax);
     }
 
-    public function lastViewedProducts(){
+    public function lastViewedProducts()
+    {
         $lastViewedProducts = getLastViewedProducts();
-        return new LastViewedProductCollection( $lastViewedProducts);
+        return new LastViewedProductCollection($lastViewedProducts);
     }
 }

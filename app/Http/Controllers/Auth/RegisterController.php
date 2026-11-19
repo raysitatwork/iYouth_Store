@@ -14,7 +14,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Foundation\Auth\RegistersUsers;
-use App\Http\Controllers\OTPVerificationController;
 use App\Utility\EmailUtility;
 
 class RegisterController extends Controller
@@ -61,7 +60,7 @@ class RegisterController extends Controller
             'name' => 'required|string|max:255',
             'password' => 'required|string|min:6|confirmed',
             'g-recaptcha-response' => [
-                Rule::when(get_setting('google_recaptcha') == 1 && get_setting('recaptcha_customer_register') == 1 , ['required', new Recaptcha()], ['sometimes'])
+                Rule::when(get_setting('google_recaptcha') == 1 && get_setting('recaptcha_customer_register') == 1, ['required', new Recaptcha()], ['sometimes'])
             ]
         ]);
     }
@@ -74,7 +73,7 @@ class RegisterController extends Controller
      */
     protected function create(array $data)
     {
-        // dd($data);
+
         if (isset($data['email']) && filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
             $user = User::create([
                 'name' => $data['name'],
@@ -82,44 +81,27 @@ class RegisterController extends Controller
                 'password' => Hash::make($data['password']),
             ]);
         }
-        else {
-            if (addon_is_activated('otp_system')){
-                $cleanPhone = preg_replace('/\D+/', '', $data['phone']);
-                $user = User::create([
-                    'name' => $data['name'],
-                    'phone' => '+'.$data['country_code'].$cleanPhone,
-                    'password' => Hash::make($data['password']),
-                    'verification_code' => rand(100000, 999999)
-                ]);
 
-                if(get_setting('customer_registration_verify') != '1' ){
-                    $otpController = new OTPVerificationController;
-                    $otpController->send_code($user);
-                }
 
-            }
-        }
-        
-        if(session('temp_user_id') != null){
-            if(auth()->user()->user_type == 'customer'){
+        if (session('temp_user_id') != null) {
+            if (auth()->user()->user_type == 'customer') {
                 Cart::where('temp_user_id', session('temp_user_id'))
-                ->update(
-                    [
-                        'user_id' => auth()->user()->id,
-                        'temp_user_id' => null
-                    ]
-                );
-            }
-            else {
+                    ->update(
+                        [
+                            'user_id' => auth()->user()->id,
+                            'temp_user_id' => null
+                        ]
+                    );
+            } else {
                 Cart::where('temp_user_id', session('temp_user_id'))->delete();
             }
             Session::forget('temp_user_id');
         }
 
-        if(Cookie::has('referral_code')){
+        if (Cookie::has('referral_code')) {
             $referral_code = Cookie::get('referral_code');
             $referred_by_user = User::where('referral_code', $referral_code)->first();
-            if($referred_by_user != null){
+            if ($referred_by_user != null) {
                 $user->referred_by = $referred_by_user->id;
                 $user->save();
             }
@@ -127,51 +109,48 @@ class RegisterController extends Controller
 
         return $user;
     }
-    
-    
-      public function resetPassword($mobileNumber)
-    {
-        if (!preg_match('/^\d{10,15}$/', $mobileNumber)) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Invalid mobile number',
-            ], 422);
-        }
 
-        $user = User::where('phone', $mobileNumber)->first();
 
-        if (!$user) {
-            return response()->json([
-                'status' => false,
-                'message' => 'User not found',
-            ], 404);
-        }
+    //   public function resetPassword($mobileNumber)
+    // {
+    //     if (!preg_match('/^\d{10,15}$/', $mobileNumber)) {
+    //         return response()->json([
+    //             'status' => false,
+    //             'message' => 'Invalid mobile number',
+    //         ], 422);
+    //     }
 
-        $user->password = Hash::make('12345678');
-        $user->save();
+    //     $user = User::where('phone', $mobileNumber)->first();
 
-        return response()->json([
-            'status' => true,
-            'message' => 'Password updated successfully',
-        ]);
-    }
+    //     if (!$user) {
+    //         return response()->json([
+    //             'status' => false,
+    //             'message' => 'User not found',
+    //         ], 404);
+    //     }
+
+    //     $user->password = Hash::make('12345678');
+    //     $user->save();
+
+    //     return response()->json([
+    //         'status' => true,
+    //         'message' => 'Password updated successfully',
+    //     ]);
+    // }
 
     public function register(Request $request)
     {
-        //dd($request->all());
         if (filter_var($request->email, FILTER_VALIDATE_EMAIL)) {
-            if(User::where('email', $request->email)->first() != null){
+            if (User::where('email', $request->email)->first() != null) {
                 flash(translate('Email already exists.'));
-                if (get_setting('customer_registration_verify') == 1){
+                if (get_setting('customer_registration_verify') == 1) {
                     return route('registration.verification');
                 }
                 return back();
-                
             }
-        }
-        elseif (User::where('phone', '+'.$request->country_code.$request->phone)->first() != null) {
+        } elseif (User::where('phone', '+' . $request->country_code . $request->phone)->first() != null) {
             flash(translate('Phone already exists.'));
-            if (get_setting('customer_registration_verify') == 1){
+            if (get_setting('customer_registration_verify') == 1) {
                 return route('registration.verification');
             }
             return back();
@@ -183,34 +162,40 @@ class RegisterController extends Controller
 
         $this->guard()->login($user);
 
-        if($user->email != null){
-            if(BusinessSetting::where('type', 'email_verification')->first()->value != 1 || get_setting('customer_registration_verify') === '1'){
+        if ($user->email != null) {
+            if (BusinessSetting::where('type', 'email_verification')->first()->value != 1 || get_setting('customer_registration_verify') === '1') {
                 $user->email_verified_at = date('Y-m-d H:m:s');
                 $user->save();
                 offerUserWelcomeCoupon();
                 flash(translate('Registration successful.'))->success();
-            }
-            else {
+            } else {
                 try {
                     EmailUtility::email_verification($user, 'customer');
                     flash(translate('Registration successful. Please verify your email.'))->success();
                 } catch (\Throwable $e) {
-                    dd($e);
+
+                    \Log::error('Customer email verification failed.', [
+                        'user_id' => $user->id,
+                        'error' => $e->getMessage(),
+                        'file' => $e->getFile(),
+                        'line' => $e->getLine(),
+                    ]);
                     $user->delete();
-                    flash(translate('Registration failed. Please try again later.'))->error();
+                    flash(translate('Registration successful, but verification email could not be sent. Please try again later.'))->error();
                 }
             }
 
             // Account Opening Email to customer
-            if ( $user != null && (get_email_template_data('registration_email_to_customer', 'status') == 1)) {
+            if ($user != null && (get_email_template_data('registration_email_to_customer', 'status') == 1)) {
                 try {
                     EmailUtility::customer_registration_email('registration_email_to_customer', $user, null);
-                } catch (\Exception $e) {}
+                } catch (\Exception $e) {
+                }
             }
         }
 
-        if($user->phone != null){
-            if(get_setting('email_verification') != 1 || get_setting('customer_registration_verify') === '1'){
+        if ($user->phone != null) {
+            if (get_setting('email_verification') != 1 || get_setting('customer_registration_verify') === '1') {
                 $user->email_verified_at = date('Y-m-d H:m:s');
                 $user->save();
                 offerUserWelcomeCoupon();
@@ -219,26 +204,16 @@ class RegisterController extends Controller
         }
 
         // customer Account Opening Email to Admin
-        if ( $user != null && (get_email_template_data('customer_reg_email_to_admin', 'status') == 1)) {
+        if ($user != null && (get_email_template_data('customer_reg_email_to_admin', 'status') == 1)) {
             try {
                 EmailUtility::customer_registration_email('customer_reg_email_to_admin', $user, null);
-            } catch (\Exception $e) {}
+            } catch (\Exception $e) {
+            }
         }
 
         // return $this->registered($request, $user)
         //     ?: redirect($this->redirectPath());
-        
-     return redirect('/email/verify');
-    }
 
-    protected function registered(Request $request, $user)
-    {
-        if ($user->email == null && $user->email_verified_at == null) {
-            return redirect()->route('verification');
-        }elseif(session('link') != null){
-            return redirect(session('link'));
-        }else {
-            return redirect()->route('home');
-        }
+        return redirect('/email/verify');
     }
 }

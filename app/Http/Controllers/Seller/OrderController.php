@@ -7,11 +7,9 @@ use App\Models\OrderSellerQueue;
 use App\Models\OrdersExport;
 use App\Models\ProductStock;
 use App\Models\SellerProduct;
-use App\Models\SmsTemplate;
 use App\Models\User;
 use App\Utility\EmailUtility;
 use App\Utility\NotificationUtility;
-use App\Utility\SmsUtility;
 use Auth;
 use DB;
 use Illuminate\Http\Request;
@@ -73,55 +71,9 @@ class OrderController extends Controller
         return view('seller.orders.show', compact('order', 'delivery_boys'));
     }
 
-   
-    // public function update_delivery_status(Request $request)
-    // {
-    //     $authUser = Auth::user();
-    //     $order = Order::findOrFail($request->order_id);
-    //     $order->delivery_viewed = '0';
-    //     $order->delivery_status = $request->status;
-    //     $order->save();
 
-    //     if ($request->status == 'delivered') {
-    //         $order->delivered_date = date("Y-m-d H:i:s");
-    //         $order->save();
-    //     }
-
-    //     if ($request->status == 'cancelled' && $order->payment_type == 'wallet') {
-    //         $user = User::where('id', $order->user_id)->first();
-    //         $user->balance += $order->grand_total;
-    //         $user->save();
-    //     }
-
-    //     // If the order is cancelled and the seller commission is calculated, deduct seller earning
-    //     if ($request->status == 'cancelled' && $order->payment_status == 'paid' && $order->commission_calculated == 1) {
-    //         $sellerEarning = $order->commissionHistory->seller_earning;
-    //         $shop = $order->shop;
-    //         $shop->admin_to_pay -= $sellerEarning;
-    //         $shop->save();
-    //     }
-
-    //     foreach ($order->orderDetails->where('seller_id', $authUser->id) as $key => $orderDetail) {
-    //         $orderDetail->delivery_status = $request->status;
-    //         $orderDetail->save();
-
-    //         if ($request->status == 'cancelled') {
-    //             product_restock($orderDetail);
-    //         }
-    //     }
-
-    //     // Delivery Status change email notification to Admin, seller, Customer
-    //     EmailUtility::order_email($order, $request->status);
-
-    //     //Sends Web Notifications to user
-    //     NotificationUtility::sendNotification($order, $request->status);
-
-    //     return 1;
-    // }
-    
-    
-     // Update Delivery Status
-       public function update_delivery_status(Request $request)
+    // Update Delivery Status
+    public function update_delivery_status(Request $request)
     {
         $request->validate([
             'order_id' => 'required|exists:orders,id',
@@ -130,11 +82,13 @@ class OrderController extends Controller
 
         $authUser = Auth::user();
 
+
         try {
 
             DB::transaction(function () use ($request, $authUser) {
 
                 $order = Order::where('id', $request->order_id)
+                    ->where('seller_id', $authUser->id)
                     ->lockForUpdate()
                     ->firstOrFail();
 
@@ -211,71 +165,101 @@ class OrderController extends Controller
 
     public function uploadPayment(Request $request)
     {
+        $request->validate([
+            'order_id'       => 'required|exists:orders,id',
+            'payment_method' => 'required|string|max:50',
+            'payment_proof'  => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ], [
+            'payment_proof.required' => 'Please upload payment proof.',
+            'payment_proof.image'    => 'Only image files are allowed.',
+            'payment_proof.mimes'    => 'Only JPG, JPEG, PNG and WEBP images are allowed.',
+            'payment_proof.max'      => 'Image size must not exceed 2MB.',
+        ]);
+
         $orderId = $request->order_id;
 
-        $order = DB::table('orders')->where('id', $orderId)->first();
+        $order = DB::table('orders')
+            ->where('id', $orderId)
+            ->where('seller_id', auth()->id())
+            ->first();
 
         if (!$order) {
-            return back()->with('error', 'Order not found.');
+            return back()->with('error', 'Order not found or unauthorized access.');
         }
 
         do {
-            $transactionId = 'TRX-' . strtoupper(Str::random(8));
+            $transactionId = 'TRX-' . strtoupper(Str::random(12));
         } while (DB::table('orders')->where('transaction_id', $transactionId)->exists());
 
-        if ($request->hasFile('payment_proof')) {
+        // Upload image with random filename
+        $file = $request->file('payment_proof');
 
-            $file = $request->file('payment_proof');
-            $filename = time() . '_' . $file->getClientOriginalName();
-            $file->move(public_path('uploads/payment_proof'), $filename);
+        $filename = Str::random(40) . '.' . $file->extension();
 
-            DB::table('orders')
-                ->where('id', $orderId)
-                ->update([
-                    'payment_type'   => $request->payment_method,
-                    'transaction_id' => $transactionId,
-                    'payment_proof'  => $filename,
-                    'payment_status' => 'paid',
-                    'updated_at'     => now()
-                ]);
-        }
+        $file->move(public_path('uploads/payment_proof'), $filename);
 
-        flash(translate('Payment uploaded successfully'))->success();
+        // Payment submitted for admin approval
+        DB::table('orders')
+            ->where('id', $orderId)
+            ->where('seller_id', auth()->id())
+            ->update([
+                'payment_type'   => $request->payment_method,
+                'transaction_id' => $transactionId,
+                'payment_proof'  => $filename,
+                'payment_status' => 'paid',
+                'updated_at'     => now()
+            ]);
+
+        flash(translate('Payment proof uploaded successfully.'))->success();
 
         return redirect()->route('seller.orders.show', encrypt($orderId));
     }
 
-    // Update Payment Status
+
     public function update_payment_status(Request $request)
     {
-        $order = Order::findOrFail($request->order_id);
+        $request->validate([
+            'order_id' => 'required|integer',
+            'status' => 'required|in:paid,unpaid',
+        ]);
+
+        // Verify order ownership
+        $order = Order::where('id', $request->order_id)
+            ->where('seller_id', Auth::id())
+            ->firstOrFail();
+
         $order->payment_status_viewed = '0';
         $order->save();
 
-        foreach ($order->orderDetails->where('seller_id', Auth::user()->id) as $key => $orderDetail) {
+        // Update only authenticated seller's order details
+        foreach ($order->orderDetails()->where('seller_id', Auth::id())->get() as $orderDetail) {
             $orderDetail->payment_status = $request->status;
             $orderDetail->save();
         }
 
+        // Recalculate overall payment status
         $status = 'paid';
-        foreach ($order->orderDetails as $key => $orderDetail) {
+
+        foreach ($order->orderDetails as $orderDetail) {
             if ($orderDetail->payment_status != 'paid') {
                 $status = 'unpaid';
+                break;
             }
         }
+
         $order->payment_status = $status;
         $order->save();
 
-        // Payment Status change email notification to Admin, seller, Customer
+        // Payment notification
         if ($request->status == 'paid') {
             EmailUtility::order_email($order, $request->status);
         }
 
-        //Sends Firebase Notifications to Admin, seller, Customer
         NotificationUtility::sendNotification($order, $request->status);
 
         return 1;
     }
+
 
     public function orderBulkExport(Request $request)
     {
@@ -311,8 +295,8 @@ class OrderController extends Controller
                 $order->seller_id = $nextSeller->seller_id;
                 $order->status = 'pending_acceptance';
                 $order->save();
-                
-                 
+
+
                 $nextSeller->assigned_at = now();
                 $nextSeller->save();
 
@@ -339,44 +323,180 @@ class OrderController extends Controller
 
     public function acceptOrder(Request $request)
     {
-        $order = Order::lockForUpdate()->findOrFail($request->order_id);
+        $request->validate([
+            'order_id' => 'required|integer|exists:orders,id',
+        ]);
 
-        if ($order->seller_id != Auth::id()) {
+        $sellerId = Auth::id();
+
+        try {
+
+            $result = DB::transaction(function () use ($request, $sellerId) {
+
+                $order = Order::where('id', $request->order_id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if ((int) $order->seller_id !== (int) $sellerId) {
+                    throw new \Exception('You are not authorized to accept this order.');
+                }
+
+                // Prevent accepting an already processed order
+                if ($order->status !== 'pending_acceptance') {
+                    throw new \Exception('This order is no longer available for acceptance.');
+                }
+
+                $orderDetails = $order->orderDetails()
+                    ->where('seller_id', $sellerId)
+                    ->lockForUpdate()
+                    ->get();
+
+                if ($orderDetails->isEmpty()) {
+                    throw new \Exception('No order products found.');
+                }
+
+                $requiredProducts = $orderDetails
+                    ->groupBy('product_id')
+                    ->map(function ($items) {
+                        return $items->sum('quantity');
+                    });
+
+                $sellerProducts = [];
+
+                foreach ($requiredProducts as $productId => $quantity) {
+
+                    $sellerProduct = SellerProduct::where('product_id', $productId)
+                        ->where('seller_id', $sellerId)
+                        ->lockForUpdate()
+                        ->first();
+
+                    if (!$sellerProduct || $sellerProduct->stock < $quantity) {
+                        OrderSellerQueue::where('order_id', $order->id)
+                            ->where('seller_id', $sellerId)
+                            ->where('status', 'pending')
+                            ->update(['status' => 'rejected']);
+
+                        // Find next eligible seller
+                        $nextQueues = OrderSellerQueue::where('order_id', $order->id)
+                            ->where('status', 'pending')
+                            ->orderBy('priority')
+                            ->lockForUpdate()
+                            ->get();
+
+                        $nextSellerId = null;
+
+                        foreach ($nextQueues as $queue) {
+
+                            $hasAllStock = true;
+
+                            foreach ($requiredProducts as $nextProductId => $requiredQty) {
+
+                                $nextProduct = SellerProduct::where('product_id', $nextProductId)
+                                    ->where('seller_id', $queue->seller_id)
+                                    ->lockForUpdate()
+                                    ->first();
+
+                                if (!$nextProduct || $nextProduct->stock < $requiredQty) {
+                                    $hasAllStock = false;
+                                    break;
+                                }
+                            }
+
+                            if ($hasAllStock) {
+                                $nextSellerId = $queue->seller_id;
+                                break;
+                            }
+
+                            // Skip seller who cannot fulfill all products
+                            $queue->status = 'skipped';
+                            $queue->save();
+                        }
+
+                        if ($nextSellerId) {
+
+                            $order->seller_id = $nextSellerId;
+                            $order->status = 'pending_acceptance';
+                            $order->save();
+
+                            OrderSellerQueue::where('order_id', $order->id)
+                                ->where('seller_id', $nextSellerId)
+                                ->update(['assigned_at' => now()]);
+
+                            // Update order detail ownership
+                            $order->orderDetails()->update([
+                                'seller_id' => $nextSellerId
+                            ]);
+
+                            return 'reassigned';
+                        }
+
+                        // No seller has sufficient stock
+                        $order->seller_id = null;
+                        $order->status = 'failed';
+                        $order->save();
+
+                        return 'failed';
+                    }
+
+                    $sellerProducts[$productId] = $sellerProduct;
+                }
+
+                foreach ($requiredProducts as $productId => $quantity) {
+                    $sellerProducts[$productId]->decrement('stock', $quantity);
+                }
+
+                $order->status = 'confirmed';
+                $order->save();
+
+                OrderSellerQueue::where('order_id', $order->id)
+                    ->where('seller_id', $sellerId)
+                    ->update(['status' => 'accepted']);
+
+                OrderSellerQueue::where('order_id', $order->id)
+                    ->where('seller_id', '!=', $sellerId)
+                    ->where('status', 'pending')
+                    ->update(['status' => 'skipped']);
+
+                return 'accepted';
+            });
+
+            if ($result === 'accepted') {
+                flash('Order accepted successfully.')->success();
+            } elseif ($result === 'reassigned') {
+                flash('Insufficient stock. Order assigned to the next eligible seller.')->warning();
+            } else {
+                flash('Insufficient stock. No eligible seller found. Order marked as failed.')->error();
+            }
+
+            return back();
+        } catch (\Throwable $e) {
+
+            \Log::error('Accept Order Error', [
+                'order_id' => $request->order_id,
+                'seller_id' => $sellerId,
+                'error' => $e->getMessage(),
+            ]);
+
+            flash('Unable to accept order. Please try again.')->error();
+
+            return back();
+        }
+    }
+
+
+    public function getOrderProducts($id)
+    {
+
+        // check if the order belongs to the authenticated seller
+        $order = Order::where('id', $id)
+            ->where('seller_id', Auth::id())
+            ->firstOrFail();
+
+        if (!$order) {
+            flash(translate('You are not authorized to view this order.'))->error();
             return back();
         }
 
-        DB::transaction(function () use ($order) {
-
-            foreach ($order->orderDetails as $detail) {
-
-                $sellerProduct = SellerProduct::where('product_id', $detail->product_id)
-                    ->where('seller_id', Auth::id())
-                    ->lockForUpdate()
-                    ->first();
-
-                if (!$sellerProduct || $sellerProduct->stock < $detail->quantity) {
-                    throw new \Exception("Out of stock");
-                }
-
-                $sellerProduct->decrement('stock', $detail->quantity);
-            }
-
-            $order->status = 'confirmed';
-            $order->save();
-
-            OrderSellerQueue::where('order_id', $order->id)
-                ->where('seller_id', Auth::id())
-                ->update(['status' => 'accepted']);
-
-            OrderSellerQueue::where('order_id', $order->id)
-                ->where('seller_id', '!=', Auth::id())
-                ->update(['status' => 'skipped']);
-        });
-
-        return back();
-    }
-    public function getOrderProducts($id)
-    {
         $order = Order::findOrFail($id);
 
         $html = '';

@@ -28,7 +28,7 @@ class Recaptcha implements Rule
     {
         // return false;
         $data = array(
-            'secret' => env('RECAPTCHA_SECRET_KEY'),
+            'secret' => config('services.RECAPTCHA_SECRET_KEY'),
             'response' => $value
         );
 
@@ -37,7 +37,7 @@ class Recaptcha implements Rule
 
             $recaptchaData = $response->json();
             //dd($recaptchaData);
-            return ($recaptchaData['success'] ?? false) && ($recaptchaData['score'] ?? 0) >= (float) env('RECAPTCHA_SCORE_THRESHOLD', 0.5);
+            return ($recaptchaData['success'] ?? false) && ($recaptchaData['score'] ?? 0) >= (float) config('services.RECAPTCHA_SCORE_THRESHOLD', 0.5);
         } catch (\Exception $e) {
             return false;
         }

@@ -29,7 +29,7 @@ class MailManager  extends Mailable
     public function build()
     {
         return $this->view('emails.index')
-                    ->from(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'))
+                    ->from(config('services.MAIL_FROM_ADDRESS'), config('services.MAIL_FROM_NAME'))
                     ->subject($this->array['subject'])
                     ->with(['content' => $this->array['content']]);
     }

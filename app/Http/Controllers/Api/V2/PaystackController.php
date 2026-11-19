@@ -12,29 +12,6 @@ use Paystack;
 class PaystackController extends Controller
 {
 
-    public function init(Request $request)
-    {
-        $paymentType = $request->payment_type;
-
-        $amount = $request->amount;
-        if ($paymentType == 'cart_payment') {
-            $combined_order = CombinedOrder::find($request->combined_order_id);
-            $amount = $combined_order->grand_total;
-        }
-        elseif($paymentType == 'order_re_payment') {
-            $order = Order::find($request->order_id);
-            $amount = $order->grand_total;
-        }
-
-        $user_id = $request->user_id;
-
-        $user = User::find($user_id);
-        $request->email = $user->email;
-        $request->amount = round($amount * 100);
-        $request->currency = env('PAYSTACK_CURRENCY_CODE', 'NGN');
-        $request->reference = Paystack::genTranxRef();
-        return Paystack::getAuthorizationUrl()->redirectNow();
-    }
 
 
     // the callback function is in the main controller of web | paystackcontroller

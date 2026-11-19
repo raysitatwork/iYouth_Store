@@ -26,21 +26,7 @@ class SslCommerzController extends Controller
     public $store_pass;
     public $error = '';
 
-    public function __construct()
-    {
-        # IF SANDBOX TRUE, THEN IT WILL CONNECT WITH SSLCOMMERZ SANDBOX (TEST) SYSTEM
-        if (BusinessSetting::where('type', 'sslcommerz_sandbox')->first()->value == 1) {
-            $this->setSSLCommerzMode(true);
-        } else {
-            $this->setSSLCommerzMode(false);
-        }
-
-        $this->store_id = env('SSLCZ_STORE_ID');
-        $this->store_pass = env('SSLCZ_STORE_PASSWD');
-
-        $this->sslc_submit_url = "https://" . $this->sslc_mode . ".sslcommerz.com/gwprocess/v3/api.php";
-        $this->sslc_validation_url = "https://" . $this->sslc_mode . ".sslcommerz.com/validator/api/validationserverAPI.php";
-    }
+ 
 
     public function begin(Request $request)
     {

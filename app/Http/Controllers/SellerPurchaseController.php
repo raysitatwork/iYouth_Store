@@ -135,36 +135,6 @@ class SellerPurchaseController extends Controller
             ->with('success', 'Order deleted successfully');
     }
 
-
-    // public function updateDeliveryStatus(Request $request)
-    // {
-    //     $order = Order::find($request->order_id);
-
-    //     if (!$order) {
-    //         return response()->json([
-    //             'status' => false,
-    //             'message' => 'Order not found'
-    //         ]);
-    //     }
-    //     $order->delivery_status = $request->status;
-
-    //     if ($request->status == 'delivered') {
-    //         $order->delivered_date = now();
-    //     }
-
-    //     $order->save();
-
-    //     foreach ($order->orderDetails as $detail) {
-    //         $detail->delivery_status = $request->status;
-    //         $detail->save();
-    //     }
-
-    //     return response()->json([
-    //         'status' => true,
-    //         'message' => 'Delivery status updated successfully'
-    //     ]);
-    // }
-
     public function updateDeliveryStatus(Request $request)
     {
         $order = Order::with('orderDetails')->find($request->order_id);
@@ -196,12 +166,6 @@ class SellerPurchaseController extends Controller
                 $detail->delivery_status = $request->status;
                 $detail->save();
             }
-
-            /*
-        |--------------------------------------------------------------------------
-        | Add stock to seller_products when delivered
-        |--------------------------------------------------------------------------
-        */
 
             if ($request->status == 'delivered' && $oldStatus != 'delivered') {
 

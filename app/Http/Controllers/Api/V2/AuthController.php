@@ -4,7 +4,6 @@
 
 namespace App\Http\Controllers\Api\V2;
 
-use App\Http\Controllers\OTPVerificationController;
 use App\Mail\GuestAccountOpeningMailManager;
 use App\Models\Address;
 use App\Models\BusinessSetting;
@@ -82,9 +81,6 @@ class AuthController extends Controller
                     $user->notify(new AppEmailVerificationNotification());
                 } catch (\Exception $e) {
                 }
-            } else {
-                $otpController = new OTPVerificationController();
-                $otpController->send_code($user);
             }
         }
 
@@ -106,9 +102,6 @@ class AuthController extends Controller
                 $user->notify(new AppEmailVerificationNotification());
             } catch (\Exception $e) {
             }
-        } else {
-            $otpController = new OTPVerificationController();
-            $otpController->send_code($user);
         }
 
         $user->save();

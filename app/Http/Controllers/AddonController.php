@@ -52,19 +52,14 @@ class AddonController extends Controller
 
         Cache::forget('addons');
 
-        if (env('DEMO_MODE') == 'On') {
-            flash(translate('This action is disabled in demo mode'))->error();
-            return back();
-        }
-
         if (class_exists('ZipArchive')) {
             if ($request->hasFile('addon_zip')) {
-                
+
                 if (! self::isLocalhostDomain()) {
                     $result = self::check_activation($request);
 
-                    if(isset($result) && $result !== true){
-                        flash($result == false ? 'Please use the same purchase key that you have registered' : $result )->warning();
+                    if (isset($result) && $result !== true) {
+                        flash($result == false ? 'Please use the same purchase key that you have registered' : $result)->warning();
                         return back();
                     }
                 }
@@ -86,17 +81,42 @@ class AddonController extends Controller
 
                 $dir = trim($zip->getNameIndex(0), '/');
 
+             
                 if ($res === true) {
-                    $res = $zip->extractTo(base_path('temp/' . $random_dir . '/addons'));
+
+                    $extractPath = base_path('temp/' . $random_dir . '/addons');
+
+                    if (!is_dir($extractPath)) {
+                        mkdir($extractPath, 0755, true);
+                    }
+
+                    if (!$zip->extractTo($extractPath)) {
+                        $zip->close();
+
+                        \Log::error('Addon ZIP extraction failed.', [
+                            'file' => $zipped_file_name,
+                            'error' => 'Unable to extract ZIP archive.'
+                        ]);
+
+                        flash(translate('Unable to extract addon ZIP file.'))->error();
+                        return back();
+                    }
+
                     $zip->close();
                 } else {
-                    dd('could not open');
+
+                    \Log::error('Addon ZIP opening failed.', [
+                        'file' => $zipped_file_name,
+                        'zip_error_code' => $res
+                    ]);
+
+                    flash(translate('Invalid or corrupted addon ZIP file.'))->error();
+                    return back();
                 }
 
                 $str = file_get_contents(base_path('temp/' . $random_dir . '/addons/' . $dir . '/config.json'));
                 $json = json_decode($str, true);
 
-                //dd($random_dir, $json);
 
                 if (BusinessSetting::where('type', 'current_version')->first()->value >= $json['minimum_item_version']) {
                     if (count(Addon::where('unique_identifier', $json['unique_identifier'])->get()) == 0) {
@@ -111,7 +131,6 @@ class AddonController extends Controller
 
                         // Create new directories.
                         if (!empty($json['directory'])) {
-                            //dd($json['directory'][0]['name']);
                             foreach ($json['directory'][0]['name'] as $directory) {
                                 if (is_dir(base_path($directory)) == false) {
                                     mkdir(base_path($directory), 0777, true);
@@ -132,7 +151,7 @@ class AddonController extends Controller
                             foreach ($json['folders'] as $folder) {
                                 $sourceFolder = base_path('temp/' . $random_dir . '/' . $folder['root_directory']);
                                 $destinationFolder = base_path($folder['update_directory']);
-                                
+
                                 // Copy the folder recursively
                                 $this->copyFolder($sourceFolder, $destinationFolder);
                             }
@@ -159,7 +178,6 @@ class AddonController extends Controller
 
                         // Create new directories.
                         if (!empty($json['directory'])) {
-                            //dd($json['directory'][0]['name']);
                             foreach ($json['directory'][0]['name'] as $directory) {
                                 if (is_dir(base_path($directory)) == false) {
                                     mkdir(base_path($directory), 0777, true);
@@ -248,9 +266,7 @@ class AddonController extends Controller
      * @param \App\Models\Addon $addon
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, $id)
-    {
-    }
+    public function update(Request $request, $id) {}
 
     /**
      * Remove the specified resource from storage.
@@ -260,10 +276,7 @@ class AddonController extends Controller
      */
     public function activation(Request $request)
     {
-        if (env('DEMO_MODE') == 'On') {
-            flash(translate('This action is disabled in demo mode'))->error();
-            return 0;
-        }
+    
         $addon = Addon::find($request->id);
         $addon->activated = $request->status;
         $addon->save();
@@ -273,44 +286,49 @@ class AddonController extends Controller
         return 1;
     }
 
-    public function check_activation( $data){
+    public function check_activation($data)
+    {
         return true;
     }
 
-    public static function checkVerification( $type, $key){
+    public static function checkVerification($type, $key)
+    {
 
         $res  = self::script_activation_check($key);
         return $res;
     }
 
-    public static function checkActivation( $type, $key){
+    public static function checkActivation($type, $key)
+    {
 
-        if($type == 'item'){
-            $url = "https://activation.activeitzone.com/item_info/".$key;
-        }else{
-            $url = "https://activation.activeitzone.com/registered-addon-info/".$key;
+        if ($type == 'item') {
+            $url = "https://activation.activeitzone.com/item_info/" . $key;
+        } else {
+            $url = "https://activation.activeitzone.com/registered-addon-info/" . $key;
         }
-        $res = self::sendRequest( $url);
+        $res = self::sendRequest($url);
         return $res ? true : false;
     }
 
 
-    public static function sendRequest( $url) {
+    public static function sendRequest($url)
+    {
         $ch = curl_init();
-        
+
         curl_setopt($ch, CURLOPT_URL, $url);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_HTTPGET, true);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-        
+
         $response = curl_exec($ch);
         curl_close($ch);
         return $response;
     }
 
-    public static function script_activation_check($purchase_code) {
-        $url = "https://activeitzone.com/activation/verify-purchase-code/".$purchase_code;
+    public static function script_activation_check($purchase_code)
+    {
+        $url = "https://activeitzone.com/activation/verify-purchase-code/" . $purchase_code;
         $request_data_json = json_encode(['code' => $purchase_code]);
 
         $header = array(
@@ -332,62 +350,66 @@ class AddonController extends Controller
     }
 
 
-    public static function check_registered_addon($purchase_code) {
-        $url = "https://activation.activeitzone.com/registered-addon-list/".$purchase_code;
+    public static function check_registered_addon($purchase_code)
+    {
+        $url = "https://activation.activeitzone.com/registered-addon-list/" . $purchase_code;
 
         $ch = curl_init();
-        
+
         curl_setopt($ch, CURLOPT_URL, $url);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_HTTPGET, true);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-        
+
         $response = curl_exec($ch);
         curl_close($ch);
         return json_decode($response, true);
     }
 
 
-    public static function normalizeDomain($domain){
-            $domain = preg_replace('/^https?:\/\//', '', $domain);
-            $domain = preg_replace('/^www\./', '', $domain);
-            $parts = explode('.', $domain);
-            $count = count($parts);
-            if ($count > 2) {
-                $domain = $parts[$count - 2] . '.' . $parts[$count - 1];
-            }
+    public static function normalizeDomain($domain)
+    {
+        $domain = preg_replace('/^https?:\/\//', '', $domain);
+        $domain = preg_replace('/^www\./', '', $domain);
+        $parts = explode('.', $domain);
+        $count = count($parts);
+        if ($count > 2) {
+            $domain = $parts[$count - 2] . '.' . $parts[$count - 1];
+        }
 
         return $domain;
     }
 
-    public static function isLocalhostDomain() {
+    public static function isLocalhostDomain()
+    {
         if (isset($_SERVER['HTTP_HOST']) && strpos($_SERVER['HTTP_HOST'], 'localhost') !== false) {
             return true;
         }
         return false;
     }
 
-    public function copyFolder($source, $destination) {
+    public function copyFolder($source, $destination)
+    {
         if (!is_dir($source)) {
             return false;
         }
-    
+
         // Create the destination directory if it doesn't exist
         if (!is_dir($destination)) {
             mkdir($destination, 0777, true);
         }
-    
+
         $directory = opendir($source);
-    
+
         while (($file = readdir($directory)) !== false) {
             if ($file === '.' || $file === '..') {
                 continue; // Skip current and parent directory pointers
             }
-    
+
             $srcPath = $source . DIRECTORY_SEPARATOR . $file;
             $destPath = $destination . DIRECTORY_SEPARATOR . $file;
-    
+
             if (is_dir($srcPath)) {
                 // Recursively copy subdirectory
                 $this->copyFolder($srcPath, $destPath);
@@ -396,9 +418,8 @@ class AddonController extends Controller
                 copy($srcPath, $destPath);
             }
         }
-    
+
         closedir($directory);
         return true;
     }
-
 }

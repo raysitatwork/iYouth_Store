@@ -48,9 +48,7 @@ class Handler extends ExceptionHandler
 
         if($this->isHttpException($e))
         {
-            if ($request->is('customer-products/admin')) {
-                return NgeniusUtility::initPayment();
-            }
+         
             
             return parent::render($request, $e);
         }

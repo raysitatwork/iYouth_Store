@@ -10,7 +10,8 @@ use App\Mail\EmailManager;
 
 class NewsletterController extends Controller
 {
-    public function __construct() {
+    public function __construct()
+    {
         // Staff Permission Check
         $this->middleware(['permission:send_newsletter'])->only('index');
     }
@@ -24,61 +25,75 @@ class NewsletterController extends Controller
 
     public function send(Request $request)
     {
-        if (env('MAIL_USERNAME') != null) {
-            //sends newsletter to selected users
-        	if ($request->has('user_emails')) {
+        if (config('services.MAIL_FROM_ADDRESS') != null) {
+            // sends newsletter to selected users
+            if ($request->has('user_emails')) {
                 foreach ($request->user_emails as $key => $email) {
                     $array['view'] = 'emails.newsletter';
                     $array['subject'] = $request->subject;
-                    $array['from'] = env('MAIL_FROM_ADDRESS');
+                    $array['from'] = config('services.MAIL_FROM_ADDRESS');
                     $array['content'] = $request->content;
 
                     try {
                         Mail::to($email)->queue(new EmailManager($array));
-                    } catch (\Exception $e) {
-                        //dd($e);
+                    } catch (\Throwable $e) {
+                        \Log::error('Newsletter email failed: ' . $e->getMessage());
                     }
-            	}
+                }
             }
 
-            //sends newsletter to subscribers
+            // sends newsletter to subscribers
             if ($request->has('subscriber_emails')) {
                 foreach ($request->subscriber_emails as $key => $email) {
                     $array['view'] = 'emails.newsletter';
                     $array['subject'] = $request->subject;
-                    $array['from'] = env('MAIL_FROM_ADDRESS');
+                    $array['from'] = config('services.MAIL_FROM_ADDRESS');
                     $array['content'] = $request->content;
 
                     try {
                         Mail::to($email)->queue(new EmailManager($array));
-                    } catch (\Exception $e) {
-                        //dd($e);
+                    } catch (\Throwable $e) {
+                        \Log::error('Subscriber newsletter email failed: ' . $e->getMessage());
                     }
-            	}
+                }
             }
-        }
-        else {
+        } else {
             flash(translate('Please configure SMTP first'))->error();
             return back();
         }
 
-    	flash(translate('Newsletter has been send'))->success();
-    	return redirect()->route('admin.dashboard');
+        flash(translate('Newsletter has been send'))->success();
+        return redirect()->route('admin.dashboard');
     }
 
-    public function testEmail(Request $request){
+    public function testEmail(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email'
+        ]);
+
         $array['view'] = 'emails.newsletter';
-        $array['subject'] = "SMTP Test";
-        $array['from'] = env('MAIL_FROM_ADDRESS');
-        $array['content'] = "This is a test email.";
+        $array['subject'] = 'SMTP Test';
+        $array['from'] = config('mail.from.address');
+        $array['content'] = 'This is a test email.';
 
         try {
+
             Mail::to($request->email)->queue(new EmailManager($array));
-        } catch (\Exception $e) {
-            dd($e);
+
+            flash(translate('Test email has been queued successfully.'))->success();
+        } catch (\Throwable $e) {
+
+            \Log::error('SMTP test email failed.', [
+                'email' => $request->email,
+                'error' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+
+            flash(translate('Unable to send test email. Please check your SMTP configuration.'))->error();
         }
 
-        flash(translate('An email has been sent.'))->success();
         return back();
     }
 }

@@ -134,7 +134,7 @@ class SupportTicketController extends Controller
     {
         $array['view'] = 'emails.support';
         $array['subject'] = translate('Support ticket Code is') . ':- ' . $ticket->code;
-        $array['from'] = env('MAIL_FROM_ADDRESS');
+        $array['from'] = config('services.MAIL_FROM_ADDRESS');
         $array['content'] = translate('Hi. A ticket has been created. Please check the ticket.');
         $array['link'] = route('support_ticket.admin_show', encrypt($ticket->id));
         $array['sender'] = $ticket->user->name;
@@ -149,7 +149,7 @@ class SupportTicketController extends Controller
     {
         $array['view'] = 'emails.support';
         $array['subject'] = translate('Support ticket Code is') . ':- ' . $ticket->code;
-        $array['from'] = env('MAIL_FROM_ADDRESS');
+        $array['from'] = config('services.MAIL_FROM_ADDRESS');
         $array['content'] = translate('Hi. You have a new response for this ticket. Please check the ticket.');
         $array['link'] = $ticket->user->user_type == 'seller' ? route('seller.support_ticket.show', encrypt($ticket->id)) : route('support_ticket.show', encrypt($ticket->id));
         $array['sender'] = $tkt_reply->user->name;

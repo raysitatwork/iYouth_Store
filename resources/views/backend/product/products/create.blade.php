@@ -1427,44 +1427,7 @@
                 return;
             }
 
-            const categoryId = $mainCategoryRadio.val();
-            $.ajax({
-                type: 'POST',
-                url: '{{ route('admin.products.check_refundable_category') }}',
-                data: {
-                    _token: '{{ csrf_token() }}',
-                    category_id: categoryId
-                },
-                success: function(response) {
-                    if (response.status === 'success' && response.is_refundable) {
-                        $refundable.prop('disabled', false);
-                        $note.text('{{ translate('This product allows refunds.') }}')
-                            .removeClass('d-none');
-                        $refundable.on('change.isRefundableLock', function() {
-                            if (!$refundable.is(':checked')) {
-                                $('.refund-block').addClass('d-none');
-                            } else {
-                                $('.refund-block').removeClass('d-none');
-                            }
-                        });
-                    } else {
-                        $refundable.prop('checked', false);
-                        $refundable.prop('disabled', true);
-                        $('.refund-block').addClass('d-none');
-                        $note.text(
-                                '{{ translate('Selected main category has no refund. Select a refundable category.') }}'
-                            )
-                            .removeClass('d-none');
-                    }
-                },
-                error: function() {
-                    $refundable.prop('checked', false);
-                    $refundable.prop('disabled', true);
-                    $('.refund-block').addClass('d-none');
-                    $note.text('{{ translate('Could not verify category refund status.') }}')
-                        .removeClass('d-none');
-                }
-            });
+            
         }
 
         function noteModal(noteType) {

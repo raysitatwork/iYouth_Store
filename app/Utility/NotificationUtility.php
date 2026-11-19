@@ -5,7 +5,6 @@ namespace App\Utility;
 use App\Mail\InvoiceEmailManager;
 use App\Models\User;
 use App\Models\SmsTemplate;
-use App\Http\Controllers\OTPVerificationController;
 use App\Models\EmailTemplate;
 use Mail;
 use Illuminate\Support\Facades\Notification;
@@ -43,15 +42,6 @@ class NotificationUtility
                     } catch (\Exception $e) {}
                 }
             }   
-        }
-
-        if (addon_is_activated('otp_system') && SmsTemplate::where('identifier', 'order_placement')->first()->status == 1) {
-            try {
-                $otpController = new OTPVerificationController;
-                $otpController->send_order_code($order);
-            } catch (\Exception $e) {
-
-            }
         }
 
         //sends Notifications to user
@@ -113,11 +103,7 @@ class NotificationUtility
             ]
         );
 
-        //$fields = json_encode($arrayToSend);
-        $headers = array(
-            'Authorization: key=' . env('FCM_SERVER_KEY'),
-            'Content-Type: application/json'
-        );
+     
 
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $url);

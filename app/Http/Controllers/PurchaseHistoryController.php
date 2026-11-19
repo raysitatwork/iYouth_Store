@@ -55,11 +55,7 @@ class PurchaseHistoryController extends Controller
     public function purchase_history_details($id)
     {
         $order = Order::findOrFail(decrypt($id));
-        if (env('DEMO_MODE') != 'On') {
-            $order->delivery_viewed = 1;
-            $order->payment_status_viewed = 1;
-            $order->save();
-        }
+     
         return view('frontend.user.order_details_customer', compact('order'));
     }
 
@@ -77,7 +73,7 @@ class PurchaseHistoryController extends Controller
         }
         if ($downloadable) {
             $upload = Upload::findOrFail($product->file_name);
-            if (env('FILESYSTEM_DRIVER') == "s3") {
+            if (config('services.FILESYSTEM_DRIVER') == "s3") {
                 return \Storage::disk('s3')->download($upload->file_name, $upload->file_original_name . "." . $upload->extension);
             } else {
                 if (file_exists(base_path('public/' . $upload->file_name))) {

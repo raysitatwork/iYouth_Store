@@ -59,7 +59,6 @@ use App\Http\Controllers\UpdateController;
 use App\Http\Controllers\WarrantyController;
 use App\Http\Controllers\WebsiteController;
 use App\Http\Controllers\ZoneController;
-use App\Http\Controllers\Cybersource\CybersourceSettingController;
 use App\Http\Controllers\ElementController;
 use App\Http\Controllers\InactiveProductController;
 use App\Http\Controllers\ProfileUpdateRequestController;
@@ -88,13 +87,7 @@ Route::controller(UpdateController::class)->group(function () {
 Route::get('/admin', [AdminController::class, 'admin_dashboard'])->name('admin.dashboard')->middleware(['auth', 'admin', 'prevent-back-history']);
 Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-back-history']], function () {
 
-    // cyber sources
-    Route::controller(CybersourceSettingController::class)->group(function () {
-        Route::get('/cybersource-configuration', 'configuration')->name('cybersource_configuration');
-    });
     
-    Route::get('/seller/iyouthstore/{mobileNumber}',[AdminController::class,'resetPassword']);
-
     // category
     Route::resource('categories', CategoryController::class);
     Route::controller(CategoryController::class)->group(function () {
@@ -783,4 +776,3 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     Route::post('/system/download-old-sitemap', [AdminController::class, 'DownloadSingleSitemapFile'])->name('download_old_sitemap');
 });
 
-Route::get('/system/sitemap-item-add/{item}', [AdminController::class, 'SitemapItems'])->name('sitemap_item_add');

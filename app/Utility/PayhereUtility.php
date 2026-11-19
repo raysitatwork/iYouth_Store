@@ -54,19 +54,6 @@ class PayhereUtility
     }
 
 
-    public static function getHash($order_id, $payhere_amount)
-    {
-        $hash = strtoupper(
-            md5(
-                env('PAYHERE_MERCHANT_ID').
-                $order_id.
-                number_format($payhere_amount, 2, '.', '').
-                env('PAYHERE_CURRENCY').
-                strtoupper(md5(env('PAYHERE_SECRET'))) 
-            )
-        );
-        return $hash;
-    }
 
     public static function create_wallet_reference($key)
     {

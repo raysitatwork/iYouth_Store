@@ -50,7 +50,7 @@ class PosController extends Controller
         return array(
             'success' => $response['success'],
             'message' => $response['message'],
-            'view' => view('seller.pos.cart')->render()
+            'view' => view('backend.pos.cart')->render()
         );
     }
 
@@ -60,14 +60,14 @@ class PosController extends Controller
         $cart = Cart::find($request->cartId);
         $response = PosUtility::updateCartItemQuantity($cart, $request->only(['cartId', 'quantity']));
 
-        return array('success' => $response['success'], 'message' => $response['message'], 'view' => view('seller.pos.cart')->render());
+        return array('success' => $response['success'], 'message' => $response['message'], 'view' => view('backend.pos.cart')->render());
     }
 
     //removes from Cart
     public function removeFromCart(Request $request)
     {
         Cart::where('id', $request->id)->delete();
-        return view('seller.pos.cart');
+        return view('backend.pos.cart');
     }
 
     //Shipping Address for seller
@@ -89,7 +89,7 @@ class PosController extends Controller
     // Update user Cart data when user is changed 
     public function updateSessionUserCartData(Request $request){
         PosUtility::updateCartOnUserChange($request->only(['userId']));
-        return view('seller.pos.cart');
+        return view('backend.pos.cart');
     }
 
     //set Discount
@@ -97,7 +97,7 @@ class PosController extends Controller
         if($request->discount >= 0){
             Session::put('pos.discount', $request->discount);
         }
-        return view('seller.pos.cart');
+        return view('backend.pos.cart');
     }
 
     //set Shipping Cost
@@ -105,7 +105,7 @@ class PosController extends Controller
         if($request->shipping != null){
             Session::put('pos.shipping', $request->shipping);
         }
-        return view('seller.pos.cart');
+        return view('backend.pos.cart');
     }
 
     //order summary
@@ -120,7 +120,6 @@ class PosController extends Controller
        $response = PosUtility::orderStore($request->except(['_token']));
 
        if ($response['success']) {
-        flash($response['message'] ?? translate('Order placed successfully.'))->success();
            Session::forget('pos.shipping_info');
            Session::forget('pos.shipping');
            Session::forget('pos.discount');
@@ -151,8 +150,7 @@ class PosController extends Controller
         if(auth()->user()->id != $order->seller_id) {
             return back();
         }
-        // $print_width = get_setting('print_width_seller_pos');
-        $print_width = 55;
+        $print_width = get_setting('print_width_seller_pos');
         if ($print_width == null) {
             flash(translate('Print Size does not set for thermal printer from POS configuration'))->warning();
             return back();

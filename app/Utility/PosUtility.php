@@ -15,47 +15,23 @@ use Session;
 use Mail;
 use App\Mail\InvoiceEmailManager;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
 
 class PosUtility
 {
-    protected static function getPosOwnerId($product)
-    {
-        if (auth()->check() && auth()->user()->user_type == 'seller') {
-            return auth()->id();
-        }
-
-        return $product->user_id;
-    }
-
     public static function product_search($request_data): object
     {
-        $product_query = ProductStock::query()->join('products', 'product_stocks.product_id', '=', 'products.id')->join('seller_products', 'products.id', '=', 'seller_products.product_id');
-        if (auth()->user()->user_type == 'seller') {
+        $product_query = ProductStock::query()->join('products', 'product_stocks.product_id', '=', 'products.id');
 
-            $product_query->where(
-                'seller_products.seller_id',
-                auth()->user()->id
-            );
+        if (auth()->user()->user_type == 'seller') {
+            $product_query->where('products.user_id', auth()->user()->id);
         } else {
             $product_query->where('products.added_by', 'admin');
         }
-
-        //  $product_query->where('seller_products.seller_id', Auth::user()->id)->get();
-
-        //     $product_query = Product::join('seller_products', 'products.id', '=', 'seller_products.product_id')
-        //     ->where('seller_products.seller_id', Auth::user()->id)
-        //     ->select('products.*', 'seller_products.stock')
-        //     ->with('categories')
-        //     ->latest()
-        //     ->get();
-
-
         $products = $product_query->where('products.auction_product', 0)
             ->where('products.wholesale_product', 0)
             ->where('products.published', 1)
             ->where('products.approved', 1)
-            ->select('products.*', 'product_stocks.id as stock_id', 'product_stocks.variant', 'product_stocks.price as stock_price', 'seller_products.stock as stock_qty', 'product_stocks.image as stock_image')
+            ->select('products.*', 'product_stocks.id as stock_id', 'product_stocks.variant', 'product_stocks.price as stock_price', 'product_stocks.qty as stock_qty', 'product_stocks.image as stock_image')
             ->orderBy('products.created_at', 'desc');
 
 
@@ -79,51 +55,25 @@ class PosUtility
         return $products->paginate(16);
     }
 
-    // public static function get_shipping_address($request): array
-    // {
-    //     if ($request->address_id != null) {
-    //         $address = Address::findOrFail($request->address_id);
-    //         $data['name'] = $address->user->name;
-    //         $data['email'] = $address->user->email;
-    //         $data['address'] = $address->address;
-    //         $data['country'] = $address->country->name;
-    //         $data['state'] = $address->state->name;
-    //         $data['city'] = $address->city->name;
-    //         $data['postal_code'] = $address->postal_code;
-    //         $data['phone'] = $address->phone;
-    //     } else {
-    //         $data['name'] = $request->name;
-    //         $data['email'] = $request->email;
-    //         $data['address'] = $request->address;
-    //         $data['country'] = Country::find($request->country_id)->name;
-    //         $data['state'] = State::find($request->state_id)->name;
-    //         $data['city'] = City::find($request->city_id)->name;
-    //         $data['postal_code'] = $request->postal_code;
-    //         $data['phone'] = $request->phone;
-    //     }
-
-    //     return $data;
-    // }
-
-     public static function get_shipping_address($request): array
+    public static function get_shipping_address($request): array
     {
         if ($request->address_id != null) {
             $address = Address::findOrFail($request->address_id);
             $data['name'] = $address->user->name;
             $data['email'] = $address->user->email;
             $data['address'] = $address->address;
-            $data['country'] = optional($address->country)->name;
-            $data['state'] = optional($address->state)->name;
-            $data['city'] = optional($address->city)->name;
+            $data['country'] = $address->country->name;
+            $data['state'] = $address->state->name;
+            $data['city'] = $address->city->name;
             $data['postal_code'] = $address->postal_code;
             $data['phone'] = $address->phone;
         } else {
             $data['name'] = $request->name;
             $data['email'] = $request->email;
             $data['address'] = $request->address;
-            $data['country'] = optional(Country::find($request->country_id))->name;
-            $data['state'] = optional(State::find($request->state_id))->name;
-            $data['city'] = optional(City::find($request->city_id))->name;
+            $data['country'] = Country::find($request->country_id)->name;
+            $data['state'] = State::find($request->state_id)->name;
+            $data['city'] = City::find($request->city_id)->name;
             $data['postal_code'] = $request->postal_code;
             $data['phone'] = $request->phone;
         }
@@ -131,23 +81,13 @@ class PosUtility
         return $data;
     }
 
-
     public static function addToCart($stockId, $userID, $temUserId)
     {
         $productStock   = ProductStock::find($stockId);
         $product        = $productStock->product;
-        $ownerId        = self::getPosOwnerId($product);
-        $sellerProduct = DB::table('seller_products')
-            ->where('seller_id', auth()->id())
-            ->where('product_id', $product->id)
-            ->first();
         $quantity       = $product->min_qty;
 
-        if (
-            (!$sellerProduct ||
-                $sellerProduct->stock < $product->min_qty)
-            && $product->digital == 0
-        ) {
+        if ($productStock->qty < $product->min_qty && $product->digital == 0) {
             return array(
                 'success' => 0,
                 'message' => translate("This product doesn't have enough stock for minimum purchase quantity ") . $product->min_qty
@@ -158,7 +98,6 @@ class PosUtility
             'variation' => $productStock->variant,
             'user_id' => $userID,
             'temp_user_id' => $temUserId,
-            'owner_id' => $ownerId,
             'product_id' => $product->id
         ]);
 
@@ -170,10 +109,7 @@ class PosUtility
                 );
             } else {
                 $quantity = $cart->quantity + 1;
-                if (
-                    !$sellerProduct ||
-                    $sellerProduct->stock < $quantity
-                ) {
+                if ($productStock->qty < $quantity) {
                     return array(
                         'success' => 0,
                         'message' => translate("This product doesn't have more stock.")
@@ -184,7 +120,7 @@ class PosUtility
 
         $price = CartUtility::get_price($product, $productStock, $quantity);
         $tax = CartUtility::tax_calculation($product, $price);
-        CartUtility::save_cart_data($cart, $product, $price, $tax, $quantity, $ownerId);
+        CartUtility::save_cart_data($cart, $product, $price, $tax, $quantity);
         return array('success' => 1, 'message' => 'Added to cart successfully');
     }
 
@@ -192,15 +128,8 @@ class PosUtility
     {
         $product = Product::find($cart->product_id);
         $product_stock = $product->stocks->where('variant', $cart->variation)->first();
-        $sellerProduct = DB::table('seller_products')
-            ->where('seller_id', auth()->id())
-            ->where('product_id', $product->id)
-            ->first();
 
-        if (
-            !$sellerProduct ||
-            $sellerProduct->stock < $data['quantity']
-        ) {
+        if ($product_stock->qty < $data['quantity']) {
             $response['success'] = 0;
             $response['message'] = translate("This product doesn't have more stock.");
         } else {
@@ -248,12 +177,7 @@ class PosUtility
     public static function updatePosUserCartData($carts, $userID, $tempUsderID)
     {
         foreach ($carts as $cartItem) {
-            $userCartItem = Cart::where('owner_id', $cartItem->owner_id)
-                ->where('user_id', $userID)
-                ->where('temp_user_id', $tempUsderID)
-                ->where('product_id', $cartItem->product_id)
-                ->where('variation', $cartItem->variation)
-                ->first();
+            $userCartItem = Cart::where('user_id', $userID)->where('temp_user_id', $tempUsderID)->where('product_id', $cartItem->product_id)->where('variation', $cartItem->variation)->first();
             if ($userCartItem) {
                 $quantity = $userCartItem->quantity + $cartItem->quantity;
                 $product_qty = $cartItem->product->stocks()->where('variant', $cartItem->$cartItem)->first();
@@ -269,9 +193,8 @@ class PosUtility
 
     public static function orderStore($data)
     {
-
         $shippingInfo = $data['shippingInfo'];
-        if ($shippingInfo == null || $shippingInfo['name'] == null || $shippingInfo['phone'] == null ) {
+        if ($shippingInfo == null || $shippingInfo['name'] == null || $shippingInfo['phone'] == null || $shippingInfo['address'] == null) {
             return array('success' => 0, 'message' => translate("Please Add Shipping Information."));
         } else {
             $carts = get_pos_user_cart($data['user_id'], $data['temp_usder_id']);
@@ -291,7 +214,6 @@ class PosUtility
                 $order->code            = date('Ymd-His') . rand(10, 99);
                 $order->date            = strtotime('now');
                 $order->payment_status  = $data['payment_type'] != 'cash_on_delivery' ? 'paid' : 'unpaid';
-                $order->delivery_status = 'delivered';
                 $order->payment_details = $data['payment_type'];
                 $order->order_from      = 'pos';
 
@@ -318,41 +240,21 @@ class PosUtility
                         $subtotal += $cartItem['price'] * $cartItem['quantity'];
                         $tax += $cartItem['tax'] * $cartItem['quantity'];
 
-                        $sellerProduct = DB::table('seller_products')
-                            ->where('seller_id', auth()->id())
-                            ->where('product_id', $product->id)
-                            ->first();
-                        if (
-                            !$sellerProduct ||
-                            $cartItem['quantity'] > $sellerProduct->stock
-                        ) {
-
-                            $order->delete();
-
-                            return array(
-                                'success' => 0,
-                                'message' => translate(
-                                    "This product doesn't have more stock."
-                                )
-                            );
-                        } else {
-
-                            DB::table('seller_products')
-                                ->where('seller_id', auth()->id())
-                                ->where('product_id', $product->id)
-                                ->decrement(
-                                    'stock',
-                                    $cartItem['quantity']
-                                );
+                        if ($product->digital == 0) {
+                            if ($cartItem['quantity'] > $product_stock->qty) {
+                                $order->delete();
+                                return array('success' => 0, 'message' => $product->name . ' (' . $product_variation . ') ' . translate(" just stock outs."));
+                            } else {
+                                $product_stock->qty -= $cartItem['quantity'];
+                                $product_stock->save();
+                            }
                         }
 
                         $order_detail                   = new OrderDetail;
                         $order_detail->order_id         = $order->id;
-                        // $order_detail->seller_id        = $product->user_id;
-                        $order_detail->seller_id = auth()->id();
+                        $order_detail->seller_id        = $product->user_id;
                         $order_detail->product_id       = $product->id;
                         $order_detail->payment_status   = $data['payment_type'] != 'cash_on_delivery' ? 'paid' : 'unpaid';
-                        $order_detail->delivery_status        = 'delivered';
                         $order_detail->variation        = $product_variation;
                         $order_detail->price            = $cartItem['price'] * $cartItem['quantity'];
                         $order_detail->tax              = $cartItem['tax'] * $cartItem['quantity'];
@@ -378,13 +280,12 @@ class PosUtility
                         $order->coupon_discount = $data['discount'];
                     }
 
-                    // $order->seller_id = $product->user_id;
-                    $order->seller_id = auth()->id();
+                    $order->seller_id = $product->user_id;
                     $order->save();
 
                     $array['view']      = 'emails.invoice';
                     $array['subject']   = 'Your order has been placed - ' . $order->code;
-                    $array['from']      = env('MAIL_USERNAME');
+                    $array['from']      = config('services.MAIL_FROM_ADDRESS');
                     $array['order']     = $order;
 
                     $admin_products = array();
@@ -411,7 +312,7 @@ class PosUtility
                     }
 
                     //sends email to customer with the invoice pdf attached
-                    if (env('MAIL_USERNAME') != null) {
+                    if (config('services.MAIL_FROM_ADDRESS') != null) {
                         try {
                             Mail::to($shippingInfo['email'])->queue(new InvoiceEmailManager($array));
                             Mail::to(User::where('user_type', 'admin')->first()->email)->queue(new InvoiceEmailManager($array));

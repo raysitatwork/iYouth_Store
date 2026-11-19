@@ -127,10 +127,17 @@
                                     </a>
                                 @endcan
                                 @can('delete_note')
-                                    <a href="#" class="btn btn-soft-danger btn-icon btn-circle btn-sm confirm-delete"
-                                        data-href="{{ route('note.delete', $note->id) }}" title="{{ translate('Delete') }}">
-                                        <i class="las la-trash"></i>
-                                    </a>
+                                    <form action="{{ route('seller.note.delete', $note->id) }}" method="POST" class="d-inline"
+                                        onsubmit="return confirm('Are you sure you want to delete this note?');">
+
+                                        @csrf
+                                        @method('DELETE')
+
+                                        <button type="submit" class="btn btn-soft-danger btn-icon btn-circle btn-sm"
+                                            title="{{ translate('Delete') }}">
+                                            <i class="las la-trash"></i>
+                                        </button>
+                                    </form>
                                 @endcan
                             </td>
                         </tr>

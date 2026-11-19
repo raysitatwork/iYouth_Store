@@ -76,7 +76,7 @@ class DigitalProductController extends Controller
         ]));
 
         // Product Translations
-        $request->merge(['lang' => env('DEFAULT_LANGUAGE')]);
+        $request->merge(['lang' => config('services.locale')]);
         ProductTranslation::create($request->only([
             'lang', 'name', 'unit', 'description', 'product_id'
         ]));
@@ -87,7 +87,7 @@ class DigitalProductController extends Controller
     public function edit(Request $request, $id)
     {
         $product = Product::findOrFail($id);
-        $product->lang =  $request->lang == null ? env("DEFAULT_LANGUAGE") : $request->lang;
+        $product->lang =  $request->lang == null ? config('services.locale') : $request->lang;
 
         return new DigitalProductDetailsResource($product);
     }
@@ -159,12 +159,12 @@ class DigitalProductController extends Controller
         }
 
         $upload = Upload::findOrFail($product->file_name);
-        if (env('FILESYSTEM_DRIVER') == "s3") {
+        if (config('services.FILESYSTEM_DRIVER') == "s3") {
             return \Storage::disk('s3')->download($upload->file_name, $upload->file_original_name . "." . $upload->extension);
         } else {
             if (file_exists(base_path('public/' . $upload->file_name))) {
                 $file = public_path() . "/$upload->file_name";
-                return response()->download($file, config('app.name') . "_" . $upload->file_original_name . "." . $upload->extension);
+                return response()->download($file, config('services.APP_NAME') . "_" . $upload->file_original_name . "." . $upload->extension);
             }
         }
     }

@@ -118,19 +118,7 @@ class CustomerController extends Controller
         }
         // Register by phone
         else {
-            if (addon_is_activated('otp_system')){
-                $phone = '+'.$request->country_code.$request->phone;
-                $user = User::create([
-                    'name' => $request->name,
-                    'phone' => $phone,
-                    'password' => Hash::make($password),
-                    'verification_code' => rand(100000, 999999)
-                ]);
-
-                $otpController = new OTPVerificationController;
-                $otpController->account_opening($user, $password);
-                flash(translate('Registration successful.'))->success();
-            }
+          
         }
 
         // Customer Account Opening Email to Admin

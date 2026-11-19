@@ -359,21 +359,7 @@ class BusinessSettingsController extends Controller
      */
     public function overWriteEnvFile($type, $val)
     {
-        if (env('DEMO_MODE') != 'On') {
-            $path = base_path('.env');
-            if (file_exists($path)) {
-                $val = '"' . trim($val) . '"';
-                if (is_numeric(strpos(file_get_contents($path), $type)) && strpos(file_get_contents($path), $type) >= 0) {
-                    file_put_contents($path, str_replace(
-                        $type . '="' . env($type) . '"',
-                        $type . '=' . $val,
-                        file_get_contents($path)
-                    ));
-                } else {
-                    file_put_contents($path, file_get_contents($path) . "\r\n" . $type . '=' . $val);
-                }
-            }
-        }
+       
     }
 
     public function seller_verification_form(Request $request)
@@ -497,13 +483,9 @@ class BusinessSettingsController extends Controller
         $business_settings = BusinessSetting::where('type', $request->type)->first();
         if ($business_settings != null) {
             if ($request->type == 'maintenance_mode' && $request->value == '1') {
-                if (env('DEMO_MODE') != 'On') {
-                    Artisan::call('down');
-                }
+              
             } elseif ($request->type == 'maintenance_mode' && $request->value == '0') {
-                if (env('DEMO_MODE') != 'On') {
-                    Artisan::call('up');
-                }
+               
             }
             $business_settings->value = $request->value;
             $business_settings->save();
@@ -533,13 +515,13 @@ class BusinessSettingsController extends Controller
         if ($request->type == 'FORCE_HTTPS' && $request->value == '1') {
             $this->overWriteEnvFile($request->type, 'On');
 
-            if (strpos(env('APP_URL'), 'http:') !== FALSE) {
-                $this->overWriteEnvFile('APP_URL', str_replace("http:", "https:", env('APP_URL')));
+            if (strpos(config('services.APP_URL'), 'http:') !== FALSE) {
+                $this->overWriteEnvFile('APP_URL', str_replace("http:", "https:", config('services.APP_URL')));
             }
         } elseif ($request->type == 'FORCE_HTTPS' && $request->value == '0') {
             $this->overWriteEnvFile($request->type, 'Off');
-            if (strpos(env('APP_URL'), 'https:') !== FALSE) {
-                $this->overWriteEnvFile('APP_URL', str_replace("https:", "http:", env('APP_URL')));
+            if (strpos(config('services.APP_URL'), 'https:') !== FALSE) {
+                $this->overWriteEnvFile('APP_URL', str_replace("https:", "http:", config('services.APP_URL')));
             }
         } elseif ($request->type == 'FILESYSTEM_DRIVER') {
             $this->overWriteEnvFile($request->type, $request->value);
@@ -598,48 +580,10 @@ class BusinessSettingsController extends Controller
         return view('backend.setup_configurations.order_configuration.index');
     }
 
-    // public function import_data(Request $request)
-    // {
-    //     if (env("DEMO_MODE") == "On"){
-    //         flash(translate('Demo data import will not work in demo site'))->error();
-    //         return back();
-    //     }
-    //     $url = 'https://demo.activeitzone.com/envato/ecommerce-demo-data-import/import';
-    //     $header = array(
-    //         'Content-Type:application/json'
-    //     );
-    //     $data['main_url'] = $request->main_url;
-    //     $data['domain'] = $request->domain;
-    //     $data['purchase_key'] = $request->purchase_key;
-    //     $data['layout'] = $request->layout;
-    //     $request_data_json = json_encode($data);
-
-    //     $ch = curl_init();
-    //     curl_setopt($ch, CURLOPT_URL, $url);
-    //     curl_setopt($ch, CURLOPT_HTTPHEADER, $header);
-    //     curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");
-    //     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    //     curl_setopt($ch, CURLOPT_POSTFIELDS, $request_data_json);
-    //     curl_setopt($ch, CURLOPT_FOLLOWLOCATION, 1);
-    //     curl_setopt($ch, CURLOPT_IPRESOLVE, CURL_IPRESOLVE_V4);
-    //     $raw_file_data = curl_exec($ch);
-
-    //     if(json_decode($raw_file_data, true)['status']) {
-    //         flash(translate('Demo data uploaded successfully'))->success();
-    //     } else {
-    //         flash(translate(json_decode($raw_file_data, true)['message']))->error();
-    //     }
-
-    //     return back();
-    // }
-
 
     public function import_data(Request $request)
     {
-        if (env("DEMO_MODE") == "On") {
-            flash(translate('Demo data import will not work in demo site'))->error();
-            return back();
-        }
+     
 
         if (! AddonController::isLocalhostDomain()) {
 

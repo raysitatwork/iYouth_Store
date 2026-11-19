@@ -381,7 +381,7 @@ class LoginController extends Controller
         $uploads = $auth_user->uploads;
         if ($uploads) {
             foreach ($uploads as $upload) {
-                if (env('FILESYSTEM_DRIVER') == 's3') {
+                if (config('services.FILESYSTEM_DRIVER') == 's3') {
                     Storage::disk('s3')->delete($upload->file_name);
                     if (file_exists(public_path() . '/' . $upload->file_name)) {
                         unlink(public_path() . '/' . $upload->file_name);
@@ -413,10 +413,5 @@ class LoginController extends Controller
     public function __construct()
     {
         $this->middleware('guest')->except(['logout', 'account_deletion']);
-    }
-
-    public function handle_demo_login()
-    {
-        return view('frontend.handle_demo_login');
     }
 }

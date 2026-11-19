@@ -76,7 +76,7 @@ class WebsiteController extends Controller
 
         $html = '
         <a href="' . route('home') . '">
-            <img src="' . $img_url . '" alt="' . env('APP_NAME') . '" class="mw-100 h-30px h-md-40px" height="40">
+            <img src="' . $img_url . '" alt="' . config('services.APP_NAME') . '" class="mw-100 h-30px h-md-40px" height="40">
         </a>
     ';
 

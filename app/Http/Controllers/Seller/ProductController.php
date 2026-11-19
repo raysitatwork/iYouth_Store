@@ -18,8 +18,6 @@ use App\Notifications\ShopProductNotification;
 use Artisan;
 use Auth;
 use App\Models\SellerProduct;
-
-
 use App\Services\ProductService;
 use App\Services\ProductTaxService;
 use App\Services\ProductFlashDealService;
@@ -49,18 +47,6 @@ class ProductController extends Controller
         $this->productStockService = $productStockService;
         $this->frequentlyBoughtProductService = $frequentlyBoughtProductService;
     }
-
-    // public function index(Request $request)
-    // {
-    //     $search = null;
-    //     $products = Product::where('user_id', Auth::user()->id)->where('digital', 0)->where('auction_product', 0)->where('wholesale_product', 0)->orderBy('created_at', 'desc');
-    //     if ($request->has('search')) {
-    //         $search = $request->search;
-    //         $products = $products->where('name', 'like', '%' . $search . '%');
-    //     }
-    //     $products = $products->paginate(10);
-    //     return view('seller.product.products.index', compact('products', 'search'));
-    // }
 
     public function myAssignmentHistory()
     {
@@ -183,7 +169,7 @@ class ProductController extends Controller
         ]));
 
         // Product Translations
-        $request->merge(['lang' => env('DEFAULT_LANGUAGE')]);
+        $request->merge(['lang' => config('services.locale')]);
         ProductTranslation::create($request->only([
             'lang',
             'name',

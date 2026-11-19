@@ -97,14 +97,7 @@ class CustomerFileUploadController extends Controller
                 $upload = new Upload;
                 $extension = strtolower($request->file('aiz_file')->getClientOriginalExtension());
 
-                if (
-                    env('DEMO_MODE') == 'On' &&
-                    isset($type[$extension]) &&
-                    $type[$extension] == 'archive'
-                ) {
-                    return $this->failed(translate('File has been inserted successfully'));
-                }
-
+             
                 if (isset($type[$extension])) {
                     $upload->file_original_name = null;
                     $arr = explode('.', $request->file('aiz_file')->getClientOriginalName());
@@ -147,7 +140,7 @@ class CustomerFileUploadController extends Controller
                         }
                     }
 
-                    if (env('FILESYSTEM_DRIVER') == 's3') {
+                    if (config('services.FILESYSTEM_DRIVER') == 's3') {
                         Storage::disk('s3')->put(
                             $path,
                             file_get_contents(base_path('public/') . $path),
@@ -184,7 +177,7 @@ class CustomerFileUploadController extends Controller
             return $this->failed(translate("You don't have permission for deleting this!"));
         }
         try {
-            if (env('FILESYSTEM_DRIVER') == 's3') {
+            if (config('services.FILESYSTEM_DRIVER') == 's3') {
                 Storage::disk('s3')->delete($upload->file_name);
                 if (file_exists(public_path() . '/' . $upload->file_name)) {
                     unlink(public_path() . '/' . $upload->file_name);
@@ -235,7 +228,7 @@ class CustomerFileUploadController extends Controller
         $uploads = Upload::all();
         foreach ($uploads as $upload) {
             try {
-                if (env('FILESYSTEM_DRIVER') == 's3') {
+                if (config('services.FILESYSTEM_DRIVER') == 's3') {
                     Storage::disk('s3')->delete($upload->file_name);
                     if (file_exists(public_path() . '/' . $upload->file_name)) {
                         unlink(public_path() . '/' . $upload->file_name);

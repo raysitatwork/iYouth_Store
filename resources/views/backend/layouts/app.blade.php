@@ -30,8 +30,7 @@
     @if (\App\Models\Language::where('code', Session::get('locale', Config::get('app.locale')))->first()->rtl == 1)
         <link rel="stylesheet" href="{{ static_asset('assets/css/bootstrap-rtl.min.css') }}">
     @endif
-    <link rel="stylesheet" href="{{ static_asset('assets/css/aiz-core.css?v=') }}{{ rand(1000,9999) }}">
-
+ <link rel="stylesheet" href="{{ static_asset('assets/css/aiz-core.css') }}?v={{ filemtime(public_path('assets/css/aiz-core.css')) }}">
     <style>
         :root {
             --blue: #3390f3;
@@ -158,8 +157,7 @@
 
 
     <script src="{{ static_asset('assets/js/vendors.js') }}"></script>
-    <script src="{{ static_asset('assets/js/aiz-core.js?v=') }}{{ rand(1000,9999) }}"></script>
-
+ <script src="{{ static_asset('assets/js/aiz-core.js') }}?v={{ filemtime(public_path('assets/js/aiz-core.js')) }}"></script>
     @yield('script')
 
     <script type="text/javascript">

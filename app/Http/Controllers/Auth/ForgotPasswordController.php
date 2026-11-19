@@ -55,14 +55,17 @@ class ForgotPasswordController extends Controller
                 Rule::when(get_setting('google_recaptcha') == 1 && get_setting('recaptcha_forgot_password') == 1, ['required', new Recaptcha()], ['sometimes'])
             ],
         ]);
-        
+
         $phone = "+{$request['country_code']}{$request['phone']}";
         if (filter_var($request->email, FILTER_VALIDATE_EMAIL)) {
             $user = User::where('email', $request->email)->first();
             if ($user != null) {
-                $user->verification_code = rand(100000,999999);
+                $user->verification_code = random_int(100000, 999999);
+                $user->reset_code_expires_at = now()->addMinutes(15);
+                $user->reset_code_attempts = 0;
+
                 $user->save();
-                
+
                 $emailTemplate = EmailTemplate::whereIdentifier('password_reset_email_to_all')->first();
                 $emailSubject = $emailTemplate->subject;
                 $emailSubject = str_replace('[[store_name]]', get_setting('site_name'), $emailSubject);
@@ -71,28 +74,14 @@ class ForgotPasswordController extends Controller
                 $email_body = str_replace('[[user_email]]', $user->email, $email_body);
                 $email_body = str_replace('[[code]]', $user->verification_code, $email_body);
                 $email_body = str_replace('[[store_name]]', get_setting('site_name'), $email_body);
-                
+
                 $array['subject'] = $emailSubject;
                 $array['content'] = $email_body;
                 Mail::to($user->email)->queue(new MailManager($array));
 
-                return view('auth.'.get_setting('authentication_layout_select').'.reset_password');
-            }
-            else {
+                return view('auth.' . get_setting('authentication_layout_select') . '.reset_password');
+            } else {
                 flash(translate('No account exists with this email'))->error();
-                return back();
-            }
-        }
-        else{
-            $user = User::where('phone', $phone)->first();
-            if ($user != null) {
-                $user->verification_code = rand(100000,999999);
-                $user->save();
-                SmsUtility::password_reset($user);
-                return view('otp_systems.frontend.auth.'.get_setting('authentication_layout_select').'.reset_with_phone');
-            }
-            else {
-                flash(translate('No account exists with this phone number'))->error();
                 return back();
             }
         }

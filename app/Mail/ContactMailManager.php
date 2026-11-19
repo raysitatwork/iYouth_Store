@@ -29,7 +29,7 @@ class ContactMailManager extends Mailable
     public function build()
     {
         return $this->view('emails.contact')
-                    ->from(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'))
+                    ->from(config('services.MAIL_FROM_ADDRESS'), config('services.MAIL_FROM_NAME'))
                     ->subject($this->array['subject'])
                     ->with([
                         'name' => $this->array['name'],

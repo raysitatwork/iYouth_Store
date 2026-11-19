@@ -55,9 +55,9 @@ class HomeController extends Controller
         $featured_categories = Cache::rememberForever('featured_categories', function () {
             return Category::with('bannerImage')->where('featured', 1)->get();
         });
-        
-        
-           $shops = Shop::whereIn('user_id', verified_sellers_id())
+
+
+        $shops = Shop::whereIn('user_id', verified_sellers_id())
             ->paginate(8);
 
         $coming_soon_products = Product::where('coming_soon', 1)->orderBy('id', 'desc')->get();
@@ -71,17 +71,17 @@ class HomeController extends Controller
         return view('frontend.' . get_setting('homepage_select') . '.partials.todays_deal', compact('todays_deal_products'));
     }
 
-    public function load_coming_soon_section()
-    {
-        $coming_soon_products = Product::where('coming_soon', 1)
-            ->orderBy('id', 'desc')
-            ->get();
+    // public function load_coming_soon_section()
+    // {
+    //     $coming_soon_products = Product::where('coming_soon', 1)
+    //         ->orderBy('id', 'desc')
+    //         ->get();
 
-        return view(
-            'frontend.' . get_setting('homepage_select') . '.partials.coming_soon',
-            compact('coming_soon_products')
-        );
-    }
+    //     return view(
+    //         'frontend.' . get_setting('homepage_select') . '.partials.coming_soon',
+    //         compact('coming_soon_products')
+    //     );
+    // }
 
     public function load_newest_product_section()
     {
@@ -140,25 +140,25 @@ class HomeController extends Controller
     }
 
     private function calculateDistance($lat1, $lon1, $lat2, $lon2)
-{
-    $earthRadius = 6371; // KM
+    {
+        $earthRadius = 6371; // KM
 
-    $lat1 = deg2rad($lat1);
-    $lat2 = deg2rad($lat2);
+        $lat1 = deg2rad($lat1);
+        $lat2 = deg2rad($lat2);
 
-    $deltaLat = deg2rad($lat2 - $lat1);
-    $deltaLon = deg2rad($lon2 - $lon1);
+        $deltaLat = deg2rad($lat2 - $lat1);
+        $deltaLon = deg2rad($lon2 - $lon1);
 
-    $a = sin($deltaLat / 2) * sin($deltaLat / 2)
-        + cos($lat1)
-        * cos($lat2)
-        * sin($deltaLon / 2)
-        * sin($deltaLon / 2);
+        $a = sin($deltaLat / 2) * sin($deltaLat / 2)
+            + cos($lat1)
+            * cos($lat2)
+            * sin($deltaLon / 2)
+            * sin($deltaLon / 2);
 
-    $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
+        $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
 
-    return $earthRadius * $c;
-}
+        return $earthRadius * $c;
+    }
 
 
 
@@ -168,19 +168,19 @@ class HomeController extends Controller
             'latitude'  => 'required|numeric|between:-90,90',
             'longitude' => 'required|numeric|between:-180,180',
         ]);
-    
+
         $userLat = (float) $request->latitude;
         $userLng = (float) $request->longitude;
-    
+
         $radiusKm = 20;
-    
+
         $latDelta = $radiusKm / 111.32;
-    
+
         $cosLat = cos(deg2rad($userLat));
-    
+
         $lngDelta = $radiusKm /
             (111.32 * max(abs($cosLat), 0.000001));
-    
+
         $nearestShop = Shop::selectRaw("
             shops.*,
             (
@@ -203,28 +203,28 @@ class HomeController extends Controller
             $userLng,
             $userLat
         ])
-        ->whereNotNull('latitude')
-        ->whereNotNull('longitude')
-        ->where('registration_approval', 1)
-        ->where('verification_status', 1)
-    
-        // Only shops approximately within 20 KM
-        ->whereBetween('latitude', [
-            max(-90, $userLat - $latDelta),
-            min(90, $userLat + $latDelta)
-        ])
-    
-        ->whereBetween('longitude', [
-            max(-180, $userLng - $lngDelta),
-            min(180, $userLng + $lngDelta)
-        ])
-    
-        ->having('distance', '<=', $radiusKm)
-        ->orderBy('distance', 'asc')
-        ->first();
-    
+            ->whereNotNull('latitude')
+            ->whereNotNull('longitude')
+            ->where('registration_approval', 1)
+            ->where('verification_status', 1)
+
+            // Only shops approximately within 20 KM
+            ->whereBetween('latitude', [
+                max(-90, $userLat - $latDelta),
+                min(90, $userLat + $latDelta)
+            ])
+
+            ->whereBetween('longitude', [
+                max(-180, $userLng - $lngDelta),
+                min(180, $userLng + $lngDelta)
+            ])
+
+            ->having('distance', '<=', $radiusKm)
+            ->orderBy('distance', 'asc')
+            ->first();
+
         if (!$nearestShop) {
-    
+
             session([
                 'user_latitude'       => $userLat,
                 'user_longitude'      => $userLng,
@@ -233,7 +233,7 @@ class HomeController extends Controller
                 'nearest_shop_name'   => null,
                 'nearest_distance_km' => null,
             ]);
-    
+
             return response()->json([
                 'success' => true,
                 'status' => 'No shop available within 20 KM',
@@ -242,9 +242,9 @@ class HomeController extends Controller
                 'nearest_shop' => null,
             ]);
         }
-    
+
         $distance = round((float) $nearestShop->distance, 2);
-    
+
         session([
             'user_latitude'       => $userLat,
             'user_longitude'      => $userLng,
@@ -253,7 +253,7 @@ class HomeController extends Controller
             'nearest_shop_name'   => $nearestShop->name,
             'nearest_distance_km' => $distance,
         ]);
-    
+
         return response()->json([
             'success' => true,
             'status' => 'Location stored successfully',
@@ -403,7 +403,7 @@ class HomeController extends Controller
 
     // public function userProfileUpdate(Request $request)
     // {
-     
+
 
     //     $user = Auth::user();
     //     $user->name = $request->name;
@@ -439,58 +439,58 @@ class HomeController extends Controller
     //     flash(translate('Your Profile has been updated successfully!'))->success();
     //     return back();
     // }
-    
-    
-  
-public function userProfileUpdate(Request $request)
-{
-    $user = Auth::user();
 
-    // Validate profile and password
-    $request->validate([
-        'name'             => 'required|string|max:255',
-        'new_password'     => 'nullable|string|min:6|same:confirm_password',
-        'confirm_password' => 'nullable|string|min:6',
-    ]);
 
-    // Update basic information
-    $user->name = $request->name;
-    $user->address = $request->address;
-    $user->country = $request->country;
-    $user->city = $request->city;
-    $user->postal_code = $request->postal_code;
-    $user->phone = $request->phone;
 
-    // Update password only when new password is provided
-    if ($request->filled('new_password')) {
-        $user->password = Hash::make($request->new_password);
-    }
+    public function userProfileUpdate(Request $request)
+    {
+        $user = Auth::user();
 
-    // Upload profile photo
-    if ($request->hasFile('photo')) {
-
+        // Validate profile and password
         $request->validate([
-            'photo' => 'image|mimes:jpg,jpeg,png,webp|max:5120',
+            'name'             => 'required|string|max:255',
+            'new_password'     => 'nullable|string|min:6|same:confirm_password',
+            'confirm_password' => 'nullable|string|min:6',
         ]);
 
-        $photo = $request->file('photo');
+        // Update basic information
+        $user->name = $request->name;
+        $user->address = $request->address;
+        $user->country = $request->country;
+        $user->city = $request->city;
+        $user->postal_code = $request->postal_code;
+        $user->phone = $request->phone;
 
-        $filename = time() . '_' . $photo->getClientOriginalName();
+        // Update password only when new password is provided
+        if ($request->filled('new_password')) {
+            $user->password = Hash::make($request->new_password);
+        }
 
-        $photo->move(
-            public_path('uploads/users'),
-            $filename
-        );
+        // Upload profile photo
+        if ($request->hasFile('photo')) {
 
-        $user->avatar_original = 'uploads/users/' . $filename;
+            $request->validate([
+                'photo' => 'image|mimes:jpg,jpeg,png,webp|max:5120',
+            ]);
+
+            $photo = $request->file('photo');
+
+            $filename = time() . '_' . $photo->getClientOriginalName();
+
+            $photo->move(
+                public_path('uploads/users'),
+                $filename
+            );
+
+            $user->avatar_original = 'uploads/users/' . $filename;
+        }
+
+        $user->save();
+
+        flash(translate('Your Profile has been updated successfully!'))->success();
+
+        return back();
     }
-
-    $user->save();
-
-    flash(translate('Your Profile has been updated successfully!'))->success();
-
-    return back();
-}
 
 
     public function flash_deal_details($slug)
@@ -1014,31 +1014,66 @@ public function userProfileUpdate(Request $request)
         return redirect()->route('dashboard');
     }
 
+
     public function reset_password_with_code(Request $request)
     {
-        if (($user = User::where('email', $request->email)->where('verification_code', $request->code)->first()) != null) {
-            if ($request->password == $request->password_confirmation) {
-                $user->password = Hash::make($request->password);
-                $user->email_verified_at = date('Y-m-d h:m:s');
-                $user->save();
-                event(new PasswordReset($user));
-                auth()->login($user, true);
+        $request->validate([
+            'email' => 'required|email',
+            'code' => 'required|string|digits:6',
+            'password' => 'required|string|min:8|confirmed',
+        ]);
 
-                flash(translate('Password updated successfully'))->success();
+        $user = User::where('email', $request->email)->first();
 
-                if (auth()->user()->user_type == 'admin' || auth()->user()->user_type == 'staff') {
-                    return redirect()->route('admin.dashboard');
-                }
-                return redirect()->route('home');
-            } else {
-                flash(translate("Password and confirm password didn't match"))->warning();
-                return view('auth.' . get_setting('authentication_layout_select') . '.reset_password');
-            }
-        } else {
-            flash(translate("Verification code mismatch"))->error();
-            return view('auth.' . get_setting('authentication_layout_select') . '.reset_password');
+        if (!$user || empty($user->verification_code)) {
+            flash(translate('Invalid or expired verification code'))->error();
+            return back();
         }
+
+        if ($user->reset_code_attempts >= 5) {
+            flash(translate('Too many attempts. Please request a new code.'))->error();
+            return back();
+        }
+
+        if (
+            !$user->reset_code_expires_at ||
+            now()->greaterThan($user->reset_code_expires_at)
+        ) {
+            flash(translate('Verification code has expired. Please request a new code.'))->error();
+            return back();
+        }
+
+        // Verify code
+        if (!hash_equals((string) $user->verification_code, (string) $request->code)) {
+
+            $user->increment('reset_code_attempts');
+
+            flash(translate('Verification code mismatch'))->error();
+            return back();
+        }
+
+        $user->password = Hash::make($request->password);
+
+        $user->verification_code = null;
+        $user->reset_code_expires_at = null;
+        $user->reset_code_attempts = 0;
+
+        $user->email_verified_at = now();
+        $user->save();
+
+        event(new PasswordReset($user));
+
+        auth()->login($user, true);
+
+        flash(translate('Password updated successfully'))->success();
+
+        if (in_array(auth()->user()->user_type, ['admin', 'staff'])) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        return redirect()->route('home');
     }
+
 
 
     public function all_flash_deals()
@@ -1071,7 +1106,7 @@ public function userProfileUpdate(Request $request)
         // $shops = Shop::whereIn('user_id', verified_sellers_id())
         //     ->paginate(15);
 
-          $shops = Shop::where('verification_status',1)->where('registration_approval',1)
+        $shops = Shop::where('verification_status', 1)->where('registration_approval', 1)
             ->paginate(16);
 
         return view('frontend.shop_listing', compact('shops'));
@@ -1092,24 +1127,6 @@ public function userProfileUpdate(Request $request)
     {
         $products = filter_products(Product::where('added_by', 'admin'))->with('taxes')->paginate(12)->appends(request()->query());
         return view('frontend.inhouse_products', compact('products'));
-    }
-
-    public function import_data(Request $request)
-    {
-        $upload_path = $request->file('uploaded_file')->store('uploads', 'local');
-        $sql_path = $request->file('sql_file')->store('uploads', 'local');
-
-        $zip = new ZipArchive;
-        $zip->open(base_path('public/' . $upload_path));
-        $zip->extractTo('public/uploads/all');
-
-        $zip1 = new ZipArchive;
-        $zip1->open(base_path('public/' . $sql_path));
-        $zip1->extractTo('public/uploads');
-
-        Artisan::call('cache:clear');
-        $sql_path = base_path('public/uploads/demo_data.sql');
-        DB::unprepared(file_get_contents($sql_path));
     }
 
     public function sendRegVerificationCode(Request $request)
@@ -1151,10 +1168,10 @@ public function userProfileUpdate(Request $request)
                 $sms_template   = SmsTemplate::where('identifier', 'phone_number_verification')->first();
                 $sms_body       = $sms_template->sms_body;
                 $sms_body       = str_replace('[[code]]', $verificationCode, $sms_body);
-                $sms_body       = str_replace('[[site_name]]', env('APP_NAME'), $sms_body);
+                $sms_body       = str_replace('[[site_name]]', config('services.APP_NAME'), $sms_body);
                 $template_id    = $sms_template->template_id;
 
-                (new SendSmsService())->sendSMS($phone, env('APP_NAME'), $sms_body, $template_id);
+                (new SendSmsService())->sendSMS($phone, config('services.APP_NAME'), $sms_body, $template_id);
             }
         }
 

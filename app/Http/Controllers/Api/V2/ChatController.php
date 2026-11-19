@@ -82,7 +82,7 @@ class ChatController extends Controller
     {
         $array['view'] = 'emails.conversation';
         $array['subject'] = translate('Sender').':- '. $user->name;
-        $array['from'] = env('MAIL_FROM_ADDRESS');
+        $array['from'] = config('services.MAIL_FROM_ADDRESS');
         $array['content'] = translate('Hi! You recieved a message from ') . $user->name . '.';
         $array['sender'] = $user->name;
 

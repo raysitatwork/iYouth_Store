@@ -16,10 +16,10 @@ class OrderSellerQueue extends Model
         'seller_id',
         'priority',
         'status',
-         'assigned_at',
+        'assigned_at',
     ];
-    
-      protected $casts = [
+
+    protected $casts = [
         'assigned_at' => 'datetime',
     ];
 }

@@ -178,9 +178,7 @@ class EarningReportController extends Controller
             ->limit(3)
             ->get();
 
-        if(env('DEMO_MODE') === 'Off'){
-            $this->packageAmountStoreIntoPackagePaymentTable();
-        }
+    
 
         return view('backend.reports.earning_payout_report', $data);
     }

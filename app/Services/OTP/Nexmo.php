@@ -6,13 +6,9 @@ use App\Contracts\SendSms;
 
 class Nexmo implements SendSms {
     public function send($to, $from, $text, $template_id) {
-        $api_key = env("NEXMO_KEY"); //put ssl provided api_token here
-        $api_secret = env("NEXMO_SECRET"); // put ssl provided sid here
-
+    
         $params = [
-            "api_key" => $api_key,
-            "api_secret" => $api_secret,
-            "from" => env("NEXMO_SENDER_ID"),
+            "from" => $from,
             "text" => $text,
             "to" => $to
         ];

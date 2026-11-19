@@ -35,49 +35,6 @@ class FlutterwaveController extends Controller
         }
     }
 
-    public function initialize($payment_type, $data, $amount, $user_id)
-    {
-        $user = User::find($user_id);
-        //This generates a payment reference
-        $reference = Flutterwave::generateReference();
-
-        // Enter the details of the payment
-        $data = [
-            'payment_options' => 'card,banktransfer',
-            'amount' => $amount,
-            'email' => $user->email,
-            'tx_ref' => $reference,
-            'currency' => env('FLW_PAYMENT_CURRENCY_CODE'),
-            'redirect_url' => route(
-                'api.flutterwave.callback',
-                [
-                    "payment_type" => $payment_type,
-                    "data" => $data,  // $data = Combined Order Id / Order Id / Package Id
-                    "amount" => $amount,
-                    "user_id" => $user_id
-                ]
-            ),
-            'customer' => [
-                'email' => $user->email,
-                "phone_number" => $user->phone,
-                "name" => $user->name
-            ],
-
-            "customizations" => [
-                "title" => 'Payment',
-                "description" => ""
-            ]
-        ];
-
-        $payment = Flutterwave::initializePayment($data);
-
-
-        if ($payment['status'] !== 'success') {
-            // notify something went wrong
-            return response()->json(['result' => false, 'url' => '', 'message' => "Could not find redirect url"]);
-        }
-        return response()->json(['result' => true, 'url' => $payment['data']['link'], 'message' => "Url generated"]);
-    }
 
 
 

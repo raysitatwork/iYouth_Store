@@ -5,24 +5,27 @@ namespace App\Models;
 use App\Models\Product;
 use App\Models\ProductStock;
 use App\Models\User;
+use App\Models\ProductCategory;
+use App\Models\Upload;
 use App\Traits\PreventDemoModeChanges;
+
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
-use Maatwebsite\Excel\Concerns\WithValidation;
-use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\ToCollection;
+
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Validator;
+
 use Auth;
 use Carbon\Carbon;
 use Storage;
 
-//class ProductsImport implements ToModel, WithHeadingRow, WithValidation
-class ProductsImport implements ToCollection, WithHeadingRow, WithValidation, ToModel
+class ProductsImport implements ToCollection, WithHeadingRow, ToModel
 {
     use PreventDemoModeChanges;
 
     private $rows = 0;
-
 
     public function collection(Collection $rows)
     {
@@ -30,9 +33,11 @@ class ProductsImport implements ToCollection, WithHeadingRow, WithValidation, To
 
         $user = Auth::user();
 
-        // ==========================================
-        // SELLER PACKAGE LIMIT CHECK
-        // ==========================================
+        if (!$user) {
+            flash(translate('Unauthorized access.'))->error();
+            return;
+        }
+
         if (
             $user->user_type == 'seller' &&
             addon_is_activated('seller_subscription')
@@ -57,516 +62,375 @@ class ProductsImport implements ToCollection, WithHeadingRow, WithValidation, To
             return;
         }
 
-        // ==========================================
-        // IMPORT ROWS
-        // ==========================================
-        foreach ($rows as $row) {
+        $successCount = 0;
+        $failedCount = 0;
+        $errors = [];
 
-            /*
-        |--------------------------------------------------------------------------
-        | PRODUCT ID
-        |--------------------------------------------------------------------------
-        */
+        foreach ($rows as $index => $row) {
 
-            $productId = !empty($row['product_id'])
-                ? (int) $row['product_id']
-                : null;
+            $rowNumber = $index + 2;
+            $validator = Validator::make($row->toArray(), [
 
+                'product_id' => 'nullable|integer|exists:products,id',
 
-            /*
-        |--------------------------------------------------------------------------
-        | EXISTING PRODUCT / NEW PRODUCT
-        |--------------------------------------------------------------------------
-        */
+                'name' => 'required|string|max:255',
 
-            if ($productId) {
+                'category_id' => 'nullable|integer|exists:categories,id',
 
-                // --------------------------------------
-                // UPDATE EXISTING PRODUCT
-                // --------------------------------------
+                'brand_id' => 'nullable|integer|exists:brands,id',
 
-                $product = Product::find($productId);
+                'unit_price' => 'required|numeric|min:0',
 
-                if (!$product) {
+                'seller_price' => 'nullable|numeric|min:0',
 
-                    flash(
-                        translate('Product ID') . ' ' .
-                            $productId . ' ' .
-                            translate('not found.')
-                    )->warning();
+                'seller_selling_price' => 'nullable|numeric|min:0',
 
-                    continue;
+                'current_stock' => 'nullable|integer|min:0',
+
+                'discount' => 'nullable|numeric|min:0',
+
+                'est_shipping_days' => 'nullable|integer|min:0',
+
+            ]);
+
+            if ($validator->fails()) {
+
+                $failedCount++;
+
+                foreach ($validator->errors()->all() as $error) {
+                    $errors[] = "Row {$rowNumber}: {$error}";
                 }
-            } else {
 
-                // --------------------------------------
-                // CREATE NEW PRODUCT
-                // --------------------------------------
+                continue;
+            }
 
-                $approved = 1;
+            try {
+
+                $productId = !empty($row['product_id'])
+                    ? (int) $row['product_id']
+                    : null;
+
+                if ($productId) {
+
+                    $product = Product::find($productId);
+
+                    if (!$product) {
+
+                        $failedCount++;
+
+                        $errors[] = "Row {$rowNumber}: Product ID {$productId} not found.";
+
+                        continue;
+                    }
+
+                } else {
+
+                    $approved = 1;
+
+                    if (
+                        $user->user_type == 'seller' &&
+                        get_setting('product_approve_by_admin') == 1
+                    ) {
+                        $approved = 0;
+                    }
+
+                    $product = new Product();
+
+                    $product->added_by =
+                        $user->user_type == 'seller'
+                        ? 'seller'
+                        : 'admin';
+
+                    $product->user_id =
+                        $user->user_type == 'seller'
+                        ? $user->id
+                        : User::where('user_type', 'admin')->first()->id;
+
+                    $product->approved = $approved;
+
+                    // Default JSON fields
+                    $product->attributes = '[]';
+                    $product->choice_options = '[]';
+                    $product->colors = '[]';
+                    $product->variations = '[]';
+                }
 
                 if (
-                    $user->user_type == 'seller' &&
-                    get_setting('product_approve_by_admin') == 1
+                    isset($row['name']) &&
+                    trim($row['name']) !== ''
                 ) {
-                    $approved = 0;
+                    $product->name = trim($row['name']);
                 }
 
-                $product = new Product();
-
-                $product->added_by =
-                    $user->user_type == 'seller'
-                    ? 'seller'
-                    : 'admin';
-
-                $product->user_id =
-                    $user->user_type == 'seller'
-                    ? $user->id
-                    : User::where('user_type', 'admin')->first()->id;
-
-                $product->approved = $approved;
-
-                // Default JSON fields
-                $product->attributes = '[]';
-                $product->choice_options = '[]';
-                $product->colors = '[]';
-                $product->variations = '[]';
-            }
-
-
-            /*
-        |--------------------------------------------------------------------------
-        | BASIC PRODUCT DATA
-        |--------------------------------------------------------------------------
-        */
-
-            if (
-                isset($row['name']) &&
-                trim($row['name']) !== ''
-            ) {
-                $product->name = trim($row['name']);
-            }
-
-            if (isset($row['description'])) {
-                $product->description = $row['description'];
-            }
-
-            if (
-                isset($row['category_id']) &&
-                $row['category_id'] !== ''
-            ) {
-                $product->category_id = (int) $row['category_id'];
-            }
-
-            if (
-                isset($row['brand_id']) &&
-                $row['brand_id'] !== ''
-            ) {
-                $product->brand_id = (int) $row['brand_id'];
-            }
-
-            if (isset($row['video_provider'])) {
-                $product->video_provider = $row['video_provider'];
-            }
-
-            if (isset($row['video_link'])) {
-                $product->video_link = $row['video_link'];
-            }
-
-            if (isset($row['tags'])) {
-                $product->tags = $row['tags'];
-            }
-
-            if (
-                isset($row['unit_price']) &&
-                $row['unit_price'] !== ''
-            ) {
-                $product->unit_price = (float) $row['unit_price'];
-            }
-
-            if (
-                isset($row['seller_price']) &&
-                $row['seller_price'] !== ''
-            ) {
-                $product->seller_price = (float) $row['seller_price'];
-            }
-            
-              if (
-                isset($row['seller_selling_price']) &&
-                $row['seller_selling_price'] !== ''
-            ) {
-                $product->seller_selling_price = (float) $row['seller_selling_price'];
-            }
-
-
-            if (isset($row['unit'])) {
-                $product->unit = $row['unit'];
-            }
-
-            if (
-                isset($row['discount']) &&
-                $row['discount'] !== ''
-            ) {
-                $product->discount = (float) $row['discount'];
-            }
-
-            if (isset($row['discount_type'])) {
-                $product->discount_type = $row['discount_type'];
-            }
-
-            if (isset($row['meta_title'])) {
-                $product->meta_title = $row['meta_title'];
-            }
-
-            if (isset($row['meta_description'])) {
-                $product->meta_description = $row['meta_description'];
-            }
-
-            if (
-                isset($row['est_shipping_days']) &&
-                $row['est_shipping_days'] !== ''
-            ) {
-                $product->est_shipping_days =
-                    (int) $row['est_shipping_days'];
-            }
-
-
-            /*
-        |--------------------------------------------------------------------------
-        | SLUG
-        |--------------------------------------------------------------------------
-        */
-
-            if (!empty($row['slug'])) {
-
-                $slug = Str::slug($row['slug']);
-            } elseif (!empty($row['name'])) {
-
-                $slug = Str::slug($row['name']);
-            } else {
-
-                $slug = 'product-' . time();
-            }
-
-
-            // Make slug unique for NEW products
-            if (!$product->exists) {
-
-                $originalSlug = $slug;
-                $counter = 1;
-
-                while (
-                    Product::where('slug', $slug)->exists()
-                ) {
-                    $slug = $originalSlug . '-' . $counter;
-                    $counter++;
+                if (isset($row['description'])) {
+                    $product->description = $row['description'];
                 }
-            }
 
-            $product->slug = $slug;
+                if (
+                    isset($row['category_id']) &&
+                    $row['category_id'] !== ''
+                ) {
+                    $product->category_id = (int) $row['category_id'];
+                }
 
+                if (
+                    isset($row['brand_id']) &&
+                    $row['brand_id'] !== ''
+                ) {
+                    $product->brand_id = (int) $row['brand_id'];
+                }
 
-            /*
-        |--------------------------------------------------------------------------
-        | JSON FIELDS
-        |--------------------------------------------------------------------------
-        |
-        | Important:
-        | Only reset these fields for NEW products.
-        | Existing products should retain their values.
-        |
-        */
+                if (isset($row['video_provider'])) {
+                    $product->video_provider = $row['video_provider'];
+                }
 
-            if (!$product->exists) {
+                if (isset($row['video_link'])) {
+                    $product->video_link = $row['video_link'];
+                }
 
-                $product->attributes = '[]';
-                $product->choice_options = '[]';
-                $product->colors = '[]';
-                $product->variations = '[]';
-            }
+                if (isset($row['tags'])) {
+                    $product->tags = $row['tags'];
+                }
 
+                if (
+                    isset($row['unit_price']) &&
+                    $row['unit_price'] !== ''
+                ) {
+                    $product->unit_price = (float) $row['unit_price'];
+                }
 
-            /*
-        |--------------------------------------------------------------------------
-        | IMAGES
-        |--------------------------------------------------------------------------
-        */
+                if (
+                    isset($row['seller_price']) &&
+                    $row['seller_price'] !== ''
+                ) {
+                    $product->seller_price = (float) $row['seller_price'];
+                }
 
-            if (
-                isset($row['thumbnail_img']) &&
-                trim($row['thumbnail_img']) !== ''
-            ) {
+                if (
+                    isset($row['seller_selling_price']) &&
+                    $row['seller_selling_price'] !== ''
+                ) {
+                    $product->seller_selling_price = (float) $row['seller_selling_price'];
+                }
 
-                $product->thumbnail_img =
-                    $this->downloadThumbnail(
-                        $row['thumbnail_img']
-                    );
-            }
+                if (isset($row['unit'])) {
+                    $product->unit = $row['unit'];
+                }
 
-            if (
-                isset($row['photos']) &&
-                trim($row['photos']) !== ''
-            ) {
+                if (
+                    isset($row['discount']) &&
+                    $row['discount'] !== ''
+                ) {
+                    $product->discount = (float) $row['discount'];
+                }
 
-                $product->photos =
-                    $this->downloadGalleryImages(
-                        $row['photos']
-                    );
-            }
+                if (isset($row['discount_type'])) {
+                    $product->discount_type = $row['discount_type'];
+                }
 
+                if (isset($row['meta_title'])) {
+                    $product->meta_title = $row['meta_title'];
+                }
 
-            /*
-        |--------------------------------------------------------------------------
-        | CURRENT STOCK
-        |--------------------------------------------------------------------------
-        */
+                if (isset($row['meta_description'])) {
+                    $product->meta_description = $row['meta_description'];
+                }
 
-            if (
-                isset($row['current_stock']) &&
-                $row['current_stock'] !== ''
-            ) {
+                if (
+                    isset($row['est_shipping_days']) &&
+                    $row['est_shipping_days'] !== ''
+                ) {
+                    $product->est_shipping_days =
+                        (int) $row['est_shipping_days'];
+                }
 
-                $product->current_stock =
-                    (int) $row['current_stock'];
-            }
+                if (!empty($row['slug'])) {
 
+                    $slug = Str::slug($row['slug']);
 
-            /*
-        |--------------------------------------------------------------------------
-        | SAVE PRODUCT
-        |--------------------------------------------------------------------------
-        */
+                } elseif (!empty($row['name'])) {
 
-            $product->save();
+                    $slug = Str::slug($row['name']);
 
+                } else {
 
-                    /*
-                |--------------------------------------------------------------------------
-                | PRODUCT STOCK
-                |--------------------------------------------------------------------------
-                */
+                    $slug = 'product-' . time();
+                }
 
-            $qty =
-                isset($row['current_stock']) &&
-                $row['current_stock'] !== ''
-                ? (float) $row['current_stock']
-                : ($product->current_stock ?? 0);
+                // Make slug unique for NEW products
+                if (!$product->exists) {
 
-            $price =
-                isset($row['unit_price']) &&
-                $row['unit_price'] !== ''
-                ? (float) $row['unit_price']
-                : ($product->unit_price ?? 0);
+                    $originalSlug = $slug;
+                    $counter = 1;
 
-            $sku = isset($row['sku'])
-                ? trim($row['sku'])
-                : '';
+                    while (
+                        Product::where('slug', $slug)->exists()
+                    ) {
+                        $slug = $originalSlug . '-' . $counter;
+                        $counter++;
+                    }
+                }
 
+                $product->slug = $slug;
 
-            $stock = ProductStock::where(
-                'product_id',
-                $product->id
-            )
-                ->where('variant', '')
-                ->first();
+                if (!$product->exists) {
 
+                    $product->attributes = '[]';
+                    $product->choice_options = '[]';
+                    $product->colors = '[]';
+                    $product->variations = '[]';
+                }
 
-            if ($stock) {
+                if (
+                    isset($row['thumbnail_img']) &&
+                    trim($row['thumbnail_img']) !== ''
+                ) {
 
-                // UPDATE STOCK
+                    $product->thumbnail_img =
+                        $this->downloadThumbnail(
+                            $row['thumbnail_img']
+                        );
+                }
 
-                $stock->update([
-                    'qty' => $qty,
-                    'price' => $price,
-                    'sku' => $sku,
-                    'variant' => '',
-                ]);
-            } else {
+                if (
+                    isset($row['photos']) &&
+                    trim($row['photos']) !== ''
+                ) {
 
-                // CREATE STOCK
+                    $product->photos =
+                        $this->downloadGalleryImages(
+                            $row['photos']
+                        );
+                }
 
-                ProductStock::create([
-                    'product_id' => $product->id,
-                    'qty' => $qty,
-                    'price' => $price,
-                    'sku' => $sku,
-                    'variant' => '',
-                ]);
-            }
+                if (
+                    isset($row['current_stock']) &&
+                    $row['current_stock'] !== ''
+                ) {
 
+                    $product->current_stock =
+                        (int) $row['current_stock'];
+                }
 
-                        /*
-                  |--------------------------------------------------------------------------
-                 | MULTIPLE CATEGORIES
-                 |--------------------------------------------------------------------------
-                    */
+                $product->save();
 
-            if (
-                isset($row['multi_categories']) &&
-                trim($row['multi_categories']) !== ''
-            ) {
+                $qty =
+                    isset($row['current_stock']) &&
+                    $row['current_stock'] !== ''
+                    ? (float) $row['current_stock']
+                    : ($product->current_stock ?? 0);
 
-                ProductCategory::where(
+                $price =
+                    isset($row['unit_price']) &&
+                    $row['unit_price'] !== ''
+                    ? (float) $row['unit_price']
+                    : ($product->unit_price ?? 0);
+
+                $sku = isset($row['sku'])
+                    ? trim($row['sku'])
+                    : '';
+
+                $stock = ProductStock::where(
                     'product_id',
                     $product->id
-                )->delete();
+                )
+                    ->where('variant', '')
+                    ->first();
 
+                if ($stock) {
 
-                $categoryIds =
-                    explode(
+                    // UPDATE STOCK
+                    $stock->update([
+                        'qty' => $qty,
+                        'price' => $price,
+                        'sku' => $sku,
+                        'variant' => '',
+                    ]);
+
+                } else {
+
+                    // CREATE STOCK
+                    ProductStock::create([
+                        'product_id' => $product->id,
+                        'qty' => $qty,
+                        'price' => $price,
+                        'sku' => $sku,
+                        'variant' => '',
+                    ]);
+                }
+
+                if (
+                    isset($row['multi_categories']) &&
+                    trim($row['multi_categories']) !== ''
+                ) {
+
+                    ProductCategory::where(
+                        'product_id',
+                        $product->id
+                    )->delete();
+
+                    $categoryIds = explode(
                         ',',
                         $row['multi_categories']
                     );
 
+                    foreach ($categoryIds as $categoryId) {
 
-                foreach ($categoryIds as $categoryId) {
+                        $categoryId = trim($categoryId);
 
-                    $categoryId = trim($categoryId);
+                        if ($categoryId === '') {
+                            continue;
+                        }
 
-                    if ($categoryId === '') {
-                        continue;
+                        ProductCategory::updateOrCreate(
+                            [
+                                'product_id' => $product->id,
+                                'category_id' => (int) $categoryId,
+                            ],
+                            [
+                                'product_id' => $product->id,
+                                'category_id' => (int) $categoryId,
+                            ]
+                        );
                     }
-
-
-                    ProductCategory::updateOrCreate(
-                        [
-                            'product_id' => $product->id,
-                            'category_id' => (int) $categoryId,
-                        ],
-                        [
-                            'product_id' => $product->id,
-                            'category_id' => (int) $categoryId,
-                        ]
-                    );
                 }
+
+                $successCount++;
+
+            } catch (\Exception $e) {
+
+                $failedCount++;
+
+                $errors[] = "Row {$rowNumber}: " . $e->getMessage();
+
+                \Log::error('Product Import Error', [
+                    'row' => $rowNumber,
+                    'error' => $e->getMessage(),
+                ]);
+
+                continue;
             }
         }
 
+        if ($failedCount > 0) {
 
-                 /*
-                |--------------------------------------------------------------------------
-                | SUCCESS MESSAGE
-                |--------------------------------------------------------------------------
-                */
+            \Log::warning('Product Import Summary', [
+                'success' => $successCount,
+                'failed' => $failedCount,
+                'errors' => $errors,
+            ]);
 
-        flash(
-            translate(
-                'Products imported/updated successfully'
-            )
-        )->success();
+            flash(
+                "Imported: {$successCount} | Failed: {$failedCount}. Check logs for row errors."
+            )->warning();
+
+        } else {
+
+            flash(
+                "Successfully imported {$successCount} products."
+            )->success();
+        }
     }
-
-    //Old code
-    // public function collection(Collection $rows)
-    // {
-    //     $canImport = true;
-    //     $user = Auth::user();
-    //     if ($user->user_type == 'seller' && addon_is_activated('seller_subscription')) {
-    //         if ((count($rows) + $user->products()->count()) > $user->shop->product_upload_limit
-    //             || $user->shop->package_invalid_at == null
-    //             || Carbon::now()->diffInDays(Carbon::parse($user->shop->package_invalid_at), false) < 0
-    //         ) {
-    //             $canImport = false;
-    //             flash(translate('Please upgrade your package.'))->warning();
-    //         }
-    //     }
-
-    //     if ($canImport) {
-    //         foreach ($rows as $row) {
-    //             $approved = 1;
-    //             if ($user->user_type == 'seller' && get_setting('product_approve_by_admin') == 1) {
-    //                 $approved = 0;
-    //             }
-
-    //             // $productId = Product::create([
-    //             //     'name' => $row['name'],
-    //             //     'description' => $row['description'],
-    //             //     'added_by' => $user->user_type == 'seller' ? 'seller' : 'admin',
-    //             //     'user_id' => $user->user_type == 'seller' ? $user->id : User::where('user_type', 'admin')->first()->id,
-    //             //     'approved' => $approved,
-    //             //     'category_id' => $row['category_id'],
-    //             //     'brand_id' => $row['brand_id'],
-    //             //     'video_provider' => $row['video_provider'],
-    //             //     'video_link' => $row['video_link'],
-    //             //     'tags' => $row['tags'],
-    //             //     'unit_price' => $row['unit_price'],
-    //             //     'unit' => $row['unit'],
-    //             //     'meta_title' => $row['meta_title'],
-    //             //     'meta_description' => $row['meta_description'],
-    //             //     'est_shipping_days' => $row['est_shipping_days'],
-    //             //     'colors' => json_encode(array()),
-    //             //     'choice_options' => json_encode(array()),
-    //             //     'variations' => json_encode(array()),
-    //             //     'slug' => preg_replace('/[^A-Za-z0-9\-]/', '', str_replace(' ', '-', strtolower($row['slug']))) . '-' . Str::random(5),
-    //             //     'thumbnail_img' => $this->downloadThumbnail($row['thumbnail_img']),
-    //             //     'photos' => $this->downloadGalleryImages($row['photos']),
-    //             // ]);
-
-    //             // ProductStock::create([
-    //             //     'product_id' => $productId->id,
-    //             //     'qty' => $row['current_stock'],
-    //             //     'price' => $row['unit_price'],
-    //             //     'sku' => $row['sku'],
-    //             //     'variant' => '',
-    //             // ]);
-    //             // if($row['multi_categories'] != null){
-    //             //     foreach (explode(',', $row['multi_categories']) as $category_id) {
-    //             //         ProductCategory::insert([
-    //             //             "product_id" => $productId->id,
-    //             //             "category_id" => $category_id
-    //             //         ]);
-    //             //     }
-    //             // }
-
-
-    //               $productId = Product::create([
-    //                 'name' => $row['name'],
-    //                 'description' => $row['description'],
-    //                 'added_by' => $user->user_type == 'seller' ? 'seller' : 'admin',
-    //                 'user_id' => $user->user_type == 'seller' ? $user->id : User::where('user_type', 'admin')->first()->id,
-    //                 'approved' => $approved,
-    //                 'category_id' => $row['category_id'],
-    //                 'brand_id' => $row['brand_id'],
-    //                 'video_provider' => $row['video_provider'],
-    //                 'video_link' => $row['video_link'],
-    //                 'tags' => $row['tags'],
-    //                 'unit_price' => $row['unit_price'],
-    //                 'seller_price' => $row['seller_price'],
-    //                 'seller_selling_price' => $row['seller_selling_price'],
-    //                 'unit' => $row['unit'],
-    //                 'discount' => $row['discount'],
-    //                 'discount_type' => $row['discount_type'],
-    //                 'meta_title' => $row['meta_title'],
-    //                 'meta_description' => $row['meta_description'],
-    //                 'est_shipping_days' => $row['est_shipping_days'],
-    //                 'colors' => json_encode(array()),
-    //                 'choice_options' => json_encode(array()),
-    //                 'variations' => json_encode(array()),
-    //                 'slug' => preg_replace('/[^A-Za-z0-9\-]/', '', str_replace(' ', '-', strtolower($row['slug']))) . '-' . Str::random(5),
-    //                 'thumbnail_img' => $this->downloadThumbnail($row['thumbnail_img']),
-    //                 'photos' => $this->downloadGalleryImages($row['photos']),
-    //             ]);
-    //             ProductStock::create([
-    //                 'product_id' => $productId->id,
-    //                 'qty' => $row['current_stock'],
-    //                 'price' => $row['unit_price'],
-    //                 'sku' => $row['sku'],
-    //                 'variant' => '',
-    //             ]);
-    //             if($row['multi_categories'] != null){
-    //                 foreach (explode(',', $row['multi_categories']) as $category_id) {
-    //                     ProductCategory::insert([
-    //                         "product_id" => $productId->id,
-    //                         "category_id" => $category_id
-    //                     ]);
-    //                 }
-    //             }
-
-    //         }
-
-    //         flash(translate('Products imported successfully'))->success();
-    //     }
-    // }
 
     public function model(array $row)
     {
@@ -578,38 +442,42 @@ class ProductsImport implements ToCollection, WithHeadingRow, WithValidation, To
         return $this->rows;
     }
 
-    public function rules(): array
-    {
-        return [
-            // Can also use callback validation rules
-            'unit_price' => function ($attribute, $value, $onFailure) {
-                if (!is_numeric($value)) {
-                    $onFailure('Unit price is not numeric');
-                }
-            }
-        ];
-    }
-
     public function downloadThumbnail($url)
     {
         try {
+
             $upload = new Upload;
+
             $upload->external_link = $url;
             $upload->type = 'image';
             $upload->save();
 
             return $upload->id;
+
         } catch (\Exception $e) {
+
+            \Log::error('Thumbnail Import Error', [
+                'url' => $url,
+                'error' => $e->getMessage(),
+            ]);
         }
+
         return null;
     }
 
     public function downloadGalleryImages($urls)
     {
-        $data = array();
+        $data = [];
+
         foreach (explode(',', str_replace(' ', '', $urls)) as $url) {
+
+            if (empty($url)) {
+                continue;
+            }
+
             $data[] = $this->downloadThumbnail($url);
         }
-        return implode(',', $data);
+
+        return implode(',', array_filter($data));
     }
 }

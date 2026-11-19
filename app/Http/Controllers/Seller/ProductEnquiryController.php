@@ -2,105 +2,71 @@
 
 namespace App\Http\Controllers\Seller;
 
-use App\Http\Requests\SellerProfileRequest;
-use App\Models\User;
+use App\Http\Controllers\Controller;
 use App\Models\ProductEnquiry;
 use Auth;
-use Hash;
 use Illuminate\Http\Request;
 
 class ProductEnquiryController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create()
     {
         $user = Auth::user();
         $addresses = $user->addresses;
+
         return view('seller.productEnquiry.create', compact('user', 'addresses'));
     }
 
-      public function index()
+    public function index()
     {
-       $enquiry = ProductEnquiry::latest()->get();
+        $enquiry = ProductEnquiry::where('seller_id', Auth::id())
+            ->latest()
+            ->get();
+
         return view('seller.productEnquiry.index', compact('enquiry'));
     }
-    
-    
-       public function store(Request $request)
-{
-    $enquiry = new ProductEnquiry();
 
-    $enquiry->seller_id = Auth::id();
-    $enquiry->product   = $request->product;
-    $enquiry->stock     = $request->stock;
-    $enquiry->price     = $request->price;
-    $enquiry->image     = $request->photo;
-    $enquiry->remark    = $request->remark ?? null;
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'product' => 'required|string|max:255',
+            'stock'   => 'required|integer|min:0',
+            'price'   => 'required|numeric|min:0|max:99999999.99',
+            'photo'   => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'remark'  => 'nullable|string|max:1000',
+        ]);
 
-    $enquiry->save();
+        $enquiry = new ProductEnquiry();
 
-    flash(translate('Your Enquiry has been submitted successfully!'))->success();
+        $enquiry->seller_id = Auth::id();
+        $enquiry->product = $validated['product'];
+        $enquiry->stock = $validated['stock'];
+        $enquiry->price = $validated['price'];
+        $enquiry->remark = $validated['remark'] ?? null;
 
-    return back();
-}
+        // Save uploaded image
+        if ($request->hasFile('photo')) {
+            $enquiry->image = $request->file('photo')
+                ->store('uploads/product-enquiries', 'public');
+        }
 
+        $enquiry->save();
 
-public function destroy($id)
-{
-    $enquiry = ProductEnquiry::findOrFail($id);
+        flash(translate('Your Enquiry has been submitted successfully!'))->success();
 
-    $enquiry->delete();
-
-   flash(translate('Your Enquiry has been deleted successfully!'))->success();
-
-    return back();
-}
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    // public function update(SellerProfileRequest $request, $id)
-    // {
-    //     if (env('DEMO_MODE') == 'On') {
-    //         flash(translate('Sorry! the action is not permitted in demo '))->error();
-    //         return back();
-    //     }
-
-    //     $user = User::findOrFail($id);
-    //     $user->name = $request->name;
-    //     $user->phone = $request->phone;
-
-    //     if ($request->new_password != null && ($request->new_password == $request->confirm_password)) {
-    //         $user->password = Hash::make($request->new_password);
-    //     }
-
-    //     $user->avatar_original = $request->photo;
-
-    //     $shop = $user->shop;
-
-    //     if ($shop) {
-    //         $shop->cash_on_delivery_status = $request->cash_on_delivery_status;
-    //         $shop->bank_payment_status = $request->bank_payment_status;
-    //         $shop->bank_name = $request->bank_name;
-    //         $shop->bank_acc_name = $request->bank_acc_name;
-    //         $shop->bank_acc_no = $request->bank_acc_no;
-    //         $shop->bank_routing_no = $request->bank_routing_no;
-
-    //         $shop->save();
-    //     }
-
-    //     $user->save();
-
-    //     flash(translate('Your Profile has been updated successfully!'))->success();
-    //     return back();
-    // }
+        return back();
+    }
 
 
+    public function destroy($id)
+    {
+        $enquiry = ProductEnquiry::where('seller_id', Auth::id())
+            ->findOrFail($id);
+
+        $enquiry->delete();
+
+        flash(translate('Your Enquiry has been deleted successfully!'))->success();
+
+        return back();
+    }
 }

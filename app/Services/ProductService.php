@@ -216,7 +216,7 @@ class ProductService
             $collection['meta_img'] = $collection['thumbnail_img'];
         }
 
-        if ($collection['lang'] != env("DEFAULT_LANGUAGE")) {
+        if ($collection['lang'] != config('services.locale')) {
             unset($collection['name']);
             unset($collection['unit']);
             unset($collection['description']);

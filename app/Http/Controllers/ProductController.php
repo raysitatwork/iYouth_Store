@@ -433,7 +433,7 @@ public function exportAssignmentProducts()
         ]));
 
         // Product Translations
-        $request->merge(['lang' => env('DEFAULT_LANGUAGE')]);
+        $request->merge(['lang' => config('services.locale')]);
         ProductTranslation::create($request->only([
             'lang',
             'name',

@@ -22,93 +22,6 @@ class PhonepeController extends Controller
         return response()->json(['result' => false, 'message' => translate('PhonePe V1 is deprecated, please use PhonePe V2')], 400);
     }
 
-    public function payByV2($request)
-    {
-        $paymentType = $request->payment_type;
-        $merchantUserId = $request->user_id;
-        $amount = $request->amount;
-        $userId = $request->user_id;
-
-        if ($paymentType == 'cart_payment') {
-            $combined_order = CombinedOrder::find($request->combined_order_id);
-            $amount = $combined_order->grand_total;
-            $merchantTransactionId = $paymentType . '-' . $combined_order->id . '-' . $userId . '-' . rand(0, 100000);
-        } elseif ($paymentType == 'order_re_payment') {
-            $order = Order::find($request->order_id);
-            $amount = $order->grand_total;
-            $merchantTransactionId = $paymentType . '-' . $order->id . '-' . $userId . '-' . rand(0, 100000);
-        } elseif ($paymentType == 'wallet_payment') {
-            $merchantTransactionId = $paymentType . '-' . $userId . '-' . $userId . '-' . rand(0, 100000);
-        } elseif ($paymentType == 'seller_package_payment' || $paymentType == 'customer_package_payment') {
-            $merchantTransactionId = $paymentType . '-' . $request->package_id . '-' . $userId . '-' . rand(0, 100000);
-        }
-        $isSandbox = get_setting('phonepe_sandbox') == 1;
-        $tokenUrl = $isSandbox
-            ? 'https://api-preprod.phonepe.com/apis/pg-sandbox/v1/oauth/token'
-            : 'https://api.phonepe.com/apis/identity-manager/v1/oauth/token';
-
-        $payUrl = $isSandbox
-            ? 'https://api-preprod.phonepe.com/apis/pg-sandbox/checkout/v2/pay'
-            : 'https://api.phonepe.com/apis/pg/checkout/v2/pay';
-
-        // Get OAuth2 Token
-        $tokenResponse = Http::asForm()->post($tokenUrl, [
-            'client_id' => env('PHONEPE_CLIENT_ID'),
-            'client_secret' => env('PHONEPE_CLIENT_SECRET'),
-            'grant_type' => 'client_credentials',
-            'client_version' => env('PHONEPE_CLIENT_VERSION'),
-        ]);
-
-        $tokenData = $tokenResponse->json();
-
-        if (!$tokenResponse->successful() || empty($tokenData['access_token'])) {
-            \Log::error('PhonePe V2 Token Error', ['response' => $tokenData]);
-            abort(500, 'PhonePe authentication failed');
-        }
-
-        $accessToken = $tokenData['access_token'];
-        $payload = [
-            'merchantOrderId' => $merchantTransactionId,
-            'merchantUserId' => $merchantUserId,
-            'amount' => $amount * 100,
-            'paymentFlow' => [
-                'type' => 'PG_CHECKOUT',
-                'message' => 'Proceeding with payment',
-                'merchantUrls' => [
-                    'redirectUrl' => route('phonepe.redirecturl'),
-                    'callbackUrl' => route('phonepe.callbackUrl'),
-                ],
-            ],
-            'metaInfo' => [
-                'userId' => $userId,
-                'paymentType' => $paymentType,
-            ],
-        ];
-
-        $payResponse = Http::withHeaders([
-            'Content-Type' => 'application/json',
-            'Authorization' => 'O-Bearer ' . $accessToken,
-        ])->post($payUrl, $payload);
-
-        $payData = $payResponse->json();
-
-        $redirectUrl = $payData['redirectUrl'] ?? null;
-        if ($redirectUrl) {
-            $urlParts = parse_url($redirectUrl);
-            $query = [];
-            parse_str($urlParts['query'] ?? '', $query);
-            $checkoutData = [
-                'token' => $query['token'] ?? null,
-                'orderId' => $payData['orderId'] ?? null,
-                'accessToken' => $accessToken,
-                'merchantTransactionId' => $merchantTransactionId 
-            ];
-            return $checkoutData;
-        }
-    }
-
-    
-
     public function phonepe_redirecturl(Request $request)
     {
         $payment_type = explode("-", $request['transactionId']);
@@ -219,15 +132,4 @@ class PhonepeController extends Controller
     }
 
 
-    public function getPhonePayCredentials()
-    {
-        $credentials = [
-            'mode' => get_setting('phonepe_sandbox') ? "SANDBOX" : "PRODUCTION",
-            'client_id' => env('PHONEPE_CLIENT_ID'),
-            'client_secret' => env('PHONEPE_CLIENT_SECRET'),
-            'client_version' => env('PHONEPE_CLIENT_VERSION'),
-        ];
-        return response()->json($credentials);
-       
-    }
 }
