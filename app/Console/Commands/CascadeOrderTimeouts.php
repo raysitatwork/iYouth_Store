@@ -17,7 +17,7 @@ class CascadeOrderTimeouts extends Command
     public function handle()
     {
         $cutoffTime = now()->subMinutes(15);
-        
+
         $orderIds = DB::table('orders')
             ->join('order_seller_queue', function ($join) {
                 $join->on('orders.id', '=', 'order_seller_queue.order_id')
@@ -52,6 +52,11 @@ class CascadeOrderTimeouts extends Command
                         return 'skipped';
                     }
 
+                    $admin = get_admin();
+                    if ($admin && $order->seller_id == $admin->id) {
+                        return 'skipped';
+                    }
+
                     // Get current seller queue
                     $currentQueue = OrderSellerQueue::where('order_id', $order->id)
                         ->where('seller_id', $order->seller_id)
@@ -66,7 +71,7 @@ class CascadeOrderTimeouts extends Command
                     ) {
                         return 'skipped';
                     }
-                    
+
                     $currentQueue->status = 'timed_out';
                     $currentQueue->save();
 
@@ -87,7 +92,7 @@ class CascadeOrderTimeouts extends Command
                         $order->seller_id = $nextSeller->seller_id;
                         $order->status = 'pending_acceptance';
                         $order->save();
-                        
+
                         $order->orderDetails()->update([
                             'seller_id' => $nextSeller->seller_id
                         ]);
@@ -105,19 +110,48 @@ class CascadeOrderTimeouts extends Command
                     $order->seller_id = null;
                     $order->status = 'failed';
                     $order->save();
-                    
+
                     $order->orderDetails()->update([
                         'seller_id' => null
                     ]);
 
-                    Log::critical('Order transferred to Admin', [
+                    // Log::critical('Order transferred to Admin', [
+                    //     'order_id' => $order->id,
+                    //     'previous_seller' => $currentQueue->seller_id,
+                    //     'last_priority' => $currentQueue->priority,
+                    // ]);
+
+                    Log::critical('Order marked failed - all sellers timed out, unassigned', [
                         'order_id' => $order->id,
+                        'status' => 'failed',
                         'previous_seller' => $currentQueue->seller_id,
                         'last_priority' => $currentQueue->priority,
                     ]);
 
-                    return 'admin';
+                    // 1. Direct Admin Email Alert
+                    try {
+                        $admin = get_admin();
+                        if ($admin && $admin->email) {
+                            $mailData = [
+                                'subject' => 'Action Required: Order #' . $order->code . ' Failed to Assign',
+                                'content' => '<p>Hello <strong>' . $admin->name . '</strong>,</p>'
+                                           . '<p>Order <strong>#' . $order->code . '</strong> could not be accepted by any seller within the timeout window and is now unassigned.</p>'
+                                           . '<p>Please log in to the Admin Panel to review and manage this order.</p>'
+                            ];
+                            \Illuminate\Support\Facades\Mail::to($admin->email)->send(new \App\Mail\MailManager($mailData));
+                        }
+                    } catch (\Throwable $e) {
+                        Log::error('Admin alert email failed: ' . $e->getMessage());
+                    }
 
+                    // 2. Panel notification
+                    try {
+                        \App\Utility\NotificationUtility::sendNotification($order, 'failed');
+                    } catch (\Throwable $e) {
+                        Log::error('Admin alert notification failed: ' . $e->getMessage());
+                    }
+
+                    return 'admin';
                 }, 3);
 
                 if ($result === 'reassigned') {
@@ -126,7 +160,6 @@ class CascadeOrderTimeouts extends Command
                     $processed++;
                     $adminAssigned++;
                 }
-
             } catch (\Throwable $e) {
 
                 Log::error('Order Cascade Timeout Error', [
@@ -135,7 +168,6 @@ class CascadeOrderTimeouts extends Command
                     'file' => $e->getFile(),
                     'line' => $e->getLine(),
                 ]);
-
             }
         }
 
