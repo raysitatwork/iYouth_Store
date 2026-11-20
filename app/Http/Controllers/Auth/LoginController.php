@@ -35,6 +35,9 @@ class LoginController extends Controller
 
     use AuthenticatesUsers;
 
+    protected $maxAttempts = 5;
+    protected $decayMinutes = 15;
+
     /**
      * Where to redirect users after login.
      *
@@ -189,7 +192,8 @@ class LoginController extends Controller
                 if ((get_email_template_data('customer_reg_email_to_admin', 'status') == 1)) {
                     try {
                         EmailUtility::customer_registration_email('customer_reg_email_to_admin', $newUser, null);
-                    } catch (\Exception $e) {}
+                    } catch (\Exception $e) {
+                    }
                 }
             }
         }
@@ -245,8 +249,8 @@ class LoginController extends Controller
             'email'    => 'required_without:phone',
             'phone'    => 'required_without:email',
             'password' => 'required|string',
-              'g-recaptcha-response' => [
-                Rule::when(get_setting('google_recaptcha') == 1  && get_setting($request['recaptcha_action']) == 1 , ['required', new Recaptcha()], ['sometimes'])
+            'g-recaptcha-response' => [
+                Rule::when(get_setting('google_recaptcha') == 1  && get_setting($request['recaptcha_action']) == 1, ['required', new Recaptcha()], ['sometimes'])
             ],
         ]);
     }
@@ -265,8 +269,8 @@ class LoginController extends Controller
     //         return $request->only($this->username(), 'password');
     //     }
     // }
-    
-        protected function credentials(Request $request)
+
+    protected function credentials(Request $request)
     {
         if ($request->get('phone') != null) {
             return ['phone' => $request->get('phone'), 'password' => $request->get('password')];
@@ -282,16 +286,15 @@ class LoginController extends Controller
     public function authenticated()
     {
         if (session('temp_user_id') != null) {
-            if(auth()->user()->user_type == 'customer'){
+            if (auth()->user()->user_type == 'customer') {
                 Cart::where('temp_user_id', session('temp_user_id'))
-                ->update(
-                    [
-                        'user_id' => auth()->user()->id,
-                        'temp_user_id' => null
-                    ]
-                );
-            }
-            else {
+                    ->update(
+                        [
+                            'user_id' => auth()->user()->id,
+                            'temp_user_id' => null
+                        ]
+                    );
+            } else {
                 Cart::where('temp_user_id', session('temp_user_id'))->delete();
             }
             Session::forget('temp_user_id');
@@ -301,7 +304,7 @@ class LoginController extends Controller
             CoreComponentRepository::instantiateShopRepository();
             return redirect()->route('admin.dashboard');
         } elseif (auth()->user()->user_type == 'seller') {
-            
+
             if (auth()->user()->shop->registration_approval  == 0) {
                 auth()->logout();
                 flash(translate("Your seller account is under review. We will notify you once approved."));
