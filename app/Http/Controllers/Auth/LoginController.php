@@ -48,6 +48,12 @@ class LoginController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
+
+      public function handle_demo_login()
+    {
+        return view('frontend.handle_demo_login');
+    }
+
     public function redirectToProvider($provider)
     {
         if (request()->get('query') == 'mobile_app') {

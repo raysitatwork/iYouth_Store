@@ -1189,6 +1189,10 @@ if (!function_exists('static_asset')) {
      */
     function static_asset($path, $secure = null)
     {
+        if (app()->environment('production')) {
+            $path = 'public/' . ltrim($path, '/');
+        }
+
         return app('url')->asset($path, $secure);
     }
 }
