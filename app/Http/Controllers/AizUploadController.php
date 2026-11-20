@@ -109,8 +109,6 @@ class AizUploadController extends Controller
             $upload = new Upload;
             $extension = strtolower($request->file('aiz_file')->getClientOriginalExtension());
 
-
-
             if (isset($type[$extension])) {
                 $upload->file_original_name = null;
                 $arr = explode('.', $request->file('aiz_file')->getClientOriginalName());
@@ -225,19 +223,18 @@ class AizUploadController extends Controller
                         clearstatcache();
                         $size = $img->filesize();
                     } catch (\Exception $e) {
-                        //dd($e);
                     }
                 } else {
                     $path = $request->file('aiz_file')->store('uploads/all', 'local');
                 }
 
-                if (config('services.locale') != 'local') {
+                if (config('services.FILESYSTEM_DRIVER') != 'local') {
                     // Return MIME type ala mimetype extension
                     $finfo = finfo_open(FILEINFO_MIME_TYPE);
                     // Get the MIME type of the file
                     $file_mime = finfo_file($finfo, base_path('public/') . $path);
 
-                    Storage::disk(config('services.locale'))->put(
+                    Storage::disk(config('services.FILESYSTEM_DRIVER'))->put(
                         $path,
                         file_get_contents(base_path('public/') . $path),
                         [
@@ -329,42 +326,22 @@ class AizUploadController extends Controller
     }
 
 
-
     public function get_preview_files(Request $request)
     {
+        // Validate IDs: only comma-separated positive integers
         $request->validate([
-            'ids' => [
-                'required',
-                'string',
-                'max:2000',
-                'regex:/\A[0-9]+(,[0-9]+)*\z/'
-            ]
+            'ids' => ['required', 'string', 'regex:/^[1-9][0-9]*(,[1-9][0-9]*)*$/']
         ]);
 
-        $ids = explode(',', $request->input('ids'));
-
-        // Limit number of IDs
-        if (count($ids) > 100) {
-            return response()->json([
-                'error' => 'Maximum 100 file IDs are allowed.'
-            ], 422);
-        }
-
         // Convert IDs into integers
-        $ids = array_map('intval', $ids);
+        $ids = array_map('intval', explode(',', $request->ids));
 
-        // Remove duplicate IDs
-        $ids = array_values(array_unique($ids));
-
-        $query = Upload::whereIn('id', $ids);
-
-        if (auth()->user()->user_type == 'seller') {
-            $query->where('user_id', auth()->id());
-        }
-        $placeholders = implode(',', array_fill(0, count($ids), '?'));
-
-        $files = $query
-            ->orderByRaw("FIELD(id, $placeholders)", $ids)
+        // Fetch files and preserve the requested order
+        $files = Upload::whereIn('id', $ids)
+            ->orderByRaw(
+                'FIELD(id, ' . implode(',', array_fill(0, count($ids), '?')) . ')',
+                $ids
+            )
             ->get();
 
         $new_file_array = [];
@@ -379,7 +356,7 @@ class AizUploadController extends Controller
             $new_file_array[] = $file;
         }
 
-        return response()->json($new_file_array);
+        return $new_file_array;
     }
 
 
@@ -388,8 +365,8 @@ class AizUploadController extends Controller
         $uploads = Upload::all();
         foreach ($uploads as $upload) {
             try {
-                if (config('FILESYSTEM_DRIVER') != 'local') {
-                    Storage::disk(config('FILESYSTEM_DRIVER'))->delete($upload->file_name);
+                if (config('services.FILESYSTEM_DRIVER') != 'local') {
+                    Storage::disk(config('services.FILESYSTEM_DRIVER'))->delete($upload->file_name);
                     if (file_exists(public_path() . '/' . $upload->file_name)) {
                         unlink(public_path() . '/' . $upload->file_name);
                     }
