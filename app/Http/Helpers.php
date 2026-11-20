@@ -1162,20 +1162,22 @@ if (!function_exists('uploaded_asset')) {
 }
 
 if (!function_exists('my_asset')) {
-    /**
-     * Generate an asset path for the application.
-     *
-     * @param string $path
-     * @param bool|null $secure
-     * @return string
-     */
-    function my_asset($path, $secure = null)
-    {
-        if (config('filesystems.default') != 'local') {
-            return Storage::disk(config('filesystems.default'))->url($path);
-        }
+    if (!function_exists('my_asset')) {
+        /**
+         * Generate an asset path for the application.
+         *
+         * @param string $path
+         * @param bool|null $secure
+         * @return string
+         */
+        function my_asset($path, $secure = null)
+        {
+            if (app()->environment('production')) {
+                $path = 'public/' . ltrim($path, '/');
+            }
 
-        return app('url')->asset($path, $secure);
+            return app('url')->asset($path, $secure);
+        }
     }
 }
 

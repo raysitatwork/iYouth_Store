@@ -1,1 +1,14 @@
-Sitemap: https://iyouthstore.in/sitemap.xml
+User-agent: *
+Allow: /
+
+# Block sensitive and private areas
+Disallow: /admin/
+Disallow: /login
+Disallow: /register
+Disallow: /password/
+Disallow: /api/
+Disallow: /storage/framework/
+Disallow: /vendor/
+
+# Sitemap location
+Sitemap: https://moral-lightseagreen-wombat-54.hostingersite.com/sitemap.xml
