@@ -1017,61 +1017,40 @@ class HomeController extends Controller
 
     public function reset_password_with_code(Request $request)
     {
-        $request->validate([
-            'email' => 'required|email',
-            'code' => 'required|string|digits:6',
-            'password' => 'required|string|min:8|confirmed',
-        ]);
-
-        $user = User::where('email', $request->email)->first();
-
-        if (!$user || empty($user->verification_code)) {
-            flash(translate('Invalid or expired verification code'))->error();
-            return back();
+        if (empty(trim($request->code)) || empty(trim($request->email))) {
+            flash(translate("Verification code and email are required."))->error();
+            return view('auth.' . get_setting('authentication_layout_select') . '.reset_password');
         }
+        if (($user = User::where('email', $request->email)->where('verification_code', $request->code)->whereNotNull('verification_code')->first()) != null) {
+            // Check OTP Expiry (15 minutes)
+            if ($user->verification_code_sent_at && Carbon::parse($user->verification_code_sent_at)->addMinutes(15)->isPast()) {
+                flash(translate('Verification code has expired. Please request a new code.'))->error();
+                return view('auth.' . get_setting('authentication_layout_select') . '.reset_password');
+            }
 
-        if ($user->reset_code_attempts >= 5) {
-            flash(translate('Too many attempts. Please request a new code.'))->error();
-            return back();
+            if ($request->password == $request->password_confirmation) {
+                $user->password = Hash::make($request->password);
+                $user->email_verified_at = date('Y-m-d h:m:s');
+                $user->verification_code = null;
+                $user->verification_code_sent_at = null;
+                $user->save();
+                event(new PasswordReset($user));
+                auth()->login($user, true);
+
+                flash(translate('Password updated successfully'))->success();
+
+                if (auth()->user()->user_type == 'admin' || auth()->user()->user_type == 'staff') {
+                    return redirect()->route('admin.dashboard');
+                }
+                return redirect()->route('home');
+            } else {
+                flash(translate("Password and confirm password didn't match"))->warning();
+                return view('auth.' . get_setting('authentication_layout_select') . '.reset_password');
+            }
+        } else {
+            flash(translate("Verification code mismatch"))->error();
+            return view('auth.' . get_setting('authentication_layout_select') . '.reset_password');
         }
-
-        if (
-            !$user->reset_code_expires_at ||
-            now()->greaterThan($user->reset_code_expires_at)
-        ) {
-            flash(translate('Verification code has expired. Please request a new code.'))->error();
-            return back();
-        }
-
-        // Verify code
-        if (!hash_equals((string) $user->verification_code, (string) $request->code)) {
-
-            $user->increment('reset_code_attempts');
-
-            flash(translate('Verification code mismatch'))->error();
-            return back();
-        }
-
-        $user->password = Hash::make($request->password);
-
-        $user->verification_code = null;
-        $user->reset_code_expires_at = null;
-        $user->reset_code_attempts = 0;
-
-        $user->email_verified_at = now();
-        $user->save();
-
-        event(new PasswordReset($user));
-
-        auth()->login($user, true);
-
-        flash(translate('Password updated successfully'))->success();
-
-        if (in_array(auth()->user()->user_type, ['admin', 'staff'])) {
-            return redirect()->route('admin.dashboard');
-        }
-
-        return redirect()->route('home');
     }
 
 
@@ -1214,6 +1193,9 @@ class HomeController extends Controller
         $customerVerification = $customerVerification->first();
         if ($customerVerification == null) {
             flash(translate('Verification code do not matched'))->error();
+            return back();
+        } elseif ($customerVerification->updated_at && $customerVerification->updated_at->addMinutes(10)->isPast()) {
+            flash(translate('Verification code has expired. Please request a new code.'))->error();
             return back();
         } else {
             $customerVerification->is_verified = 1;

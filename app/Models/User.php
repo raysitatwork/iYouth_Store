@@ -52,6 +52,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'provider_id',
         'email_verified_at',
         'verification_code',
+        'verification_code_sent_at',
         'avatar_original',
 
         'gender',

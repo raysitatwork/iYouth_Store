@@ -38,6 +38,7 @@ class ForgotPasswordController extends Controller
     public function __construct()
     {
         $this->middleware('guest');
+        $this->middleware('throttle:5,15')->only('sendResetLinkEmail');
     }
 
     /**
@@ -60,10 +61,9 @@ class ForgotPasswordController extends Controller
         if (filter_var($request->email, FILTER_VALIDATE_EMAIL)) {
             $user = User::where('email', $request->email)->first();
             if ($user != null) {
-                $user->verification_code = random_int(100000, 999999);
-                $user->reset_code_expires_at = now()->addMinutes(15);
-                $user->reset_code_attempts = 0;
 
+                $user->verification_code = rand(100000, 999999);
+                $user->verification_code_sent_at = now();
                 $user->save();
 
                 $emailTemplate = EmailTemplate::whereIdentifier('password_reset_email_to_all')->first();
@@ -82,6 +82,18 @@ class ForgotPasswordController extends Controller
                 return view('auth.' . get_setting('authentication_layout_select') . '.reset_password');
             } else {
                 flash(translate('No account exists with this email'))->error();
+                return back();
+            }
+        } else {
+            $user = User::where('phone', $phone)->first();
+            if ($user != null) {
+                $user->verification_code = rand(100000, 999999);
+                $user->verification_code_sent_at = now();
+                $user->save();
+                SmsUtility::password_reset($user);
+                return view('otp_systems.frontend.auth.' . get_setting('authentication_layout_select') . '.reset_with_phone');
+            } else {
+                flash(translate('No account exists with this phone number'))->error();
                 return back();
             }
         }
