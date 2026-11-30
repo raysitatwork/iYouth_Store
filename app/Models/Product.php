@@ -12,7 +12,9 @@ class Product extends Model
 {
     use PreventDemoModeChanges;
     
-    protected $guarded = ['choice_attributes'];
+    // protected $guarded = ['choice_attributes'];
+
+    protected $guarded = ['choice_attributes', 'user_id', 'approved'];
 
     protected $with = ['product_translations', 'taxes', 'thumbnail'];
 
