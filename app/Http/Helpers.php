@@ -1221,8 +1221,8 @@ if (!function_exists('getBaseURL')) {
 if (!function_exists('getFileBaseURL')) {
     function getFileBaseURL()
     {
-        if (config('FILESYSTEM_DRIVER') != 'local') {
-            return config(Str::upper(config('FILESYSTEM_DRIVER')) . '_URL') . '/';
+        if (config('filesystems.default') != 'local') {
+            return config(Str::upper(config('filesystems.default')) . '_URL') . '/';
         }
 
         return getBaseURL() . 'public/';
