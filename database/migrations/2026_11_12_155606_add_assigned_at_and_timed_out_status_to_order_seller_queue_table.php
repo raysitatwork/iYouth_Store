@@ -19,9 +19,11 @@ return new class extends Migration
         ");
 
         // Add assigned_at column
-        Schema::table('order_seller_queue', function (Blueprint $table) {
-            $table->timestamp('assigned_at')->nullable()->after('status');
-        });
+        if (!Schema::hasColumn('order_seller_queue', 'assigned_at')) {
+            Schema::table('order_seller_queue', function (Blueprint $table) {
+                $table->timestamp('assigned_at')->nullable()->after('status');
+            });
+        }
     }
 
     public function down()
