@@ -106,8 +106,6 @@ Route::controller(HomeController::class)->group(function () {
     // Route::post('/users/login/cart', 'cart_login')->name('cart.login.submit')->middleware('handle-demo-login');
     Route::post('/users/login/cart', 'cart_login')->name('cart.login.submit')->middleware(['handle-demo-login', 'throttle:5,15']);
 
-    Route::post('/import-data', 'import_data');
-
     //Home Page
     Route::get('/', 'index')->name('home');
 
