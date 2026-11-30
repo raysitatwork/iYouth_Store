@@ -218,6 +218,9 @@ class ProductController extends Controller
 
     public function update(ProductRequest $request, Product $product)
     {
+        if ($product->user_id != auth()->id()) {
+            abort(403, 'This product is not yours.');
+        }
         //Product
         $product = $this->productService->update($request->except([
             '_token',
@@ -365,6 +368,10 @@ class ProductController extends Controller
     public function updatePublished(Request $request)
     {
         $product = Product::findOrFail($request->id);
+
+        if ($product->user_id != auth()->id()) {
+            return 0;
+        }
         $product->published = $request->status;
         if (addon_is_activated('seller_subscription') && $request->status == 1) {
             if (!seller_package_validity_check()) {
@@ -378,6 +385,9 @@ class ProductController extends Controller
     public function updateFeatured(Request $request)
     {
         $product = Product::findOrFail($request->id);
+        if ($product->user_id != auth()->id()) {
+            return 0;
+        }
         $product->seller_featured = $request->status;
         if ($product->save()) {
             Artisan::call('view:clear');
