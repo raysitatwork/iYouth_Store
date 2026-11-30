@@ -60,7 +60,11 @@ Route::controller(AizUploadController::class)->group(function () {
 });
 
 
-Route::group(['middleware' => ['prevent-back-history', 'handle-demo-login']], function () {
+// Route::group(['middleware' => ['prevent-back-history', 'handle-demo-login']], function () {
+//     Auth::routes(['verify' => true]);
+// });
+
+Route::group(['middleware' => ['prevent-back-history', 'handle-demo-login', 'throttle:5,15']], function () {
     Auth::routes(['verify' => true]);
 });
 
