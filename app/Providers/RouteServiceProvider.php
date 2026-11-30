@@ -58,9 +58,6 @@ class RouteServiceProvider extends ServiceProvider
 
     $this->mapOfflinePaymentRoutes();
 
-    $this->mapAfricanPaymentGatewayRoutes();
-
-    $this->mapPaytmRoutes();
 
     $this->mapPosRoutes();
 
@@ -73,8 +70,6 @@ class RouteServiceProvider extends ServiceProvider
     $this->mapWholesaleRoutes();
 
     $this->mapPreorderRoutes();
-
-    $this->mapCybersourceRoutes();
 
     $this->mapWebRoutes();
 
@@ -168,33 +163,6 @@ class RouteServiceProvider extends ServiceProvider
   }
 
 
-  /**
-   * Define the "Asian payment" routes for the application.
-   *
-   * These routes all receive session state, CSRF protection, etc.
-   *
-   * @return void
-   */
-  protected function mapPaytmRoutes()
-  {
-    Route::middleware('web')
-       ->namespace($this->namespace)
-       ->group(base_path('routes/paytm.php'));
-  }
-
-  /**
-   * Define the "African payment" routes for the application.
-   *
-   * These routes all receive session state, CSRF protection, etc.
-   *
-   * @return void
-   */
-  protected function mapAfricanPaymentGatewayRoutes()
-  {
-    Route::middleware('web')
-       ->namespace($this->namespace)
-       ->group(base_path('routes/african_pg.php'));
-  }
 
   /**
    * Define the "refund" routes for the application.
@@ -367,19 +335,6 @@ class RouteServiceProvider extends ServiceProvider
   }
 
 
-  /**
-   * Define the "b2b" routes for the application.
-   *
-   * These routes all receive session state, CSRF protection, etc.
-   *
-   * @return void
-   */
-  protected function mapCybersourceRoutes()
-  {
-    Route::middleware('web')
-       ->namespace($this->namespace)
-       ->group(base_path('routes/cybersource.php'));
-  }
 
   /**
      * Configure the rate limiters for the application.

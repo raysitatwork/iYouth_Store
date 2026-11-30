@@ -49,6 +49,11 @@ class Handler extends ExceptionHandler
                 $minutes = ceil($seconds / 60);
                 $message = translate("Too many attempts. Please try again in {$minutes} minutes.");
                 flash($message)->error();
+
+                if ($request->isMethod('GET')) {
+                    abort(429, $message);
+                }
+
                 return redirect()->back()->withErrors([
                     'email' => $message,
                     'phone' => $message,

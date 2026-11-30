@@ -35,5 +35,7 @@ public/all
 /public/addons/*.zip
 /default.php
 /subdomain/default.php.old.php
- /Robots.txt
+_ide_helper.php
+_ide_helper_models.php
+.phpstorm.meta.php
 
