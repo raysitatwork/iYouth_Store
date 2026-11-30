@@ -65,11 +65,23 @@ class ContactController extends Controller
     public function contact(Request $request)
     {
         // validate recaptcha
+        // $request->validate([
+        //     'g-recaptcha-response' => [
+        //         Rule::when(get_setting('google_recaptcha') == 1 && get_setting('recaptcha_contact_form') == 1, ['required', new Recaptcha()], ['sometimes'])
+        //     ],
+        // ]);
+
         $request->validate([
+            'name'                 => 'required|string|max:255',
+            'email'                => 'required|email|max:255',
+            'phone'                => 'nullable|string|max:20',
+            'content'              => 'required|string|max:5000',
             'g-recaptcha-response' => [
                 Rule::when(get_setting('google_recaptcha') == 1 && get_setting('recaptcha_contact_form') == 1, ['required', new Recaptcha()], ['sometimes'])
             ],
         ]);
+
+
         $admin = get_admin();
 
         $array['name'] = $request->name;
