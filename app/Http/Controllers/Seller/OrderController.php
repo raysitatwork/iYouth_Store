@@ -168,9 +168,9 @@ class OrderController extends Controller
         $request->validate([
             'order_id'       => 'required|exists:orders,id',
             'payment_method' => 'required|string|max:50',
-            'payment_proof'  => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'payment_proof'  => 'required_unless:payment_method,cash|nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ], [
-            'payment_proof.required' => 'Please upload payment proof.',
+            'payment_proof.required_unless' => 'Please upload payment proof.',
             'payment_proof.image'    => 'Only image files are allowed.',
             'payment_proof.mimes'    => 'Only JPG, JPEG, PNG and WEBP images are allowed.',
             'payment_proof.max'      => 'Image size must not exceed 2MB.',
@@ -187,16 +187,13 @@ class OrderController extends Controller
             return back()->with('error', 'Order not found or unauthorized access.');
         }
 
-        do {
-            $transactionId = 'TRX-' . strtoupper(Str::random(12));
-        } while (DB::table('orders')->where('transaction_id', $transactionId)->exists());
-
-        // Upload image with random filename
-        $file = $request->file('payment_proof');
-
-        $filename = Str::random(40) . '.' . $file->extension();
-
-        $file->move(public_path('uploads/payment_proof'), $filename);
+        // Upload image with random filename if provided
+        $filename = null;
+        if ($request->hasFile('payment_proof')) {
+            $file = $request->file('payment_proof');
+            $filename = Str::random(40) . '.' . $file->extension();
+            $file->move(public_path('uploads/payment_proof'), $filename);
+        }
 
         // Payment submitted for admin approval
         DB::table('orders')
@@ -204,8 +201,15 @@ class OrderController extends Controller
             ->where('seller_id', auth()->id())
             ->update([
                 'payment_type'   => $request->payment_method,
-                'transaction_id' => $transactionId,
                 'payment_proof'  => $filename,
+                'payment_status' => 'paid',
+                'updated_at'     => now()
+            ]);
+
+        DB::table('order_details')
+            ->where('order_id', $orderId)
+            ->where('seller_id', auth()->id())
+            ->update([
                 'payment_status' => 'paid',
                 'updated_at'     => now()
             ]);

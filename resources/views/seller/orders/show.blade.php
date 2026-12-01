@@ -109,7 +109,7 @@
 
                     {{-- PAYMENT UPLOAD FORM --}}
 
-                    @if ($delivery_status == 'delivered' && $order->payment_proof == null && $order->order_from != 'pos')
+                    @if ($delivery_status == 'delivered' && $order->payment_status != 'paid' && $order->payment_proof == null && $order->order_from != 'pos')
                         <div class="card mt-4 border shadow">
 
                             <div class="card-header bg-primary text-white">
@@ -133,22 +133,36 @@
                                     <div class="form-group">
                                         <label>Payment Method</label>
 
-                                        <select name="payment_method" class="form-control" required>
+                                        <select name="payment_method" id="payment_method_select" class="form-control" required onchange="togglePaymentProofField(this.value)">
 
                                             <option value="upi">UPI</option>
-                                            <option value="bank_transfer">Bank Transfer</option>
                                             <option value="cash">Cash</option>
 
                                         </select>
 
                                     </div>
 
-                                    <div class="form-group">
+                                    <div class="form-group" id="payment_proof_group">
                                         <label>Upload Payment Screenshot</label>
 
-                                        <input type="file" name="payment_proof" class="form-control" required>
+                                        <input type="file" name="payment_proof" id="payment_proof_input" class="form-control" required>
 
                                     </div>
+
+                                    <script>
+                                        function togglePaymentProofField(method) {
+                                            var group = document.getElementById('payment_proof_group');
+                                            var input = document.getElementById('payment_proof_input');
+                                            if (method === 'cash') {
+                                                group.style.display = 'none';
+                                                input.removeAttribute('required');
+                                                input.value = '';
+                                            } else {
+                                                group.style.display = 'block';
+                                                input.setAttribute('required', 'required');
+                                            }
+                                        }
+                                    </script>
 
                                     <button class="btn btn-success">
 
@@ -165,7 +179,7 @@
                     @endif
 
 
-                    @if ($delivery_status == 'delivered' && $order->payment_proof != null)
+                    @if ($delivery_status == 'delivered' && ($order->payment_proof != null || ($order->payment_status == 'paid' && $order->payment_type == 'cash')))
                         <div class="card mt-4 shadow-lg border-0 rounded-lg">
                             <div class="card-header bg-gradient-success text-white d-flex justify-content-between align-items-center"
                                 style="background: linear-gradient(45deg, #28a745, #20c997);">
@@ -190,12 +204,7 @@
                                                 </span>
                                             </p>
 
-                                            <p class="mb-2">
-                                                <strong><i class="las la-receipt"></i> Transaction ID:</strong><br>
-                                                <span class="text-dark">
-                                                    {{ $order->transaction_id }}
-                                                </span>
-                                            </p>
+
 
                                             <p class="mb-0">
                                                 <strong><i class="las la-calendar"></i> Uploaded On:</strong><br>
@@ -206,23 +215,30 @@
 
                                     <div class="col-md-6 text-center">
                                         <div class="border rounded p-3 shadow-sm bg-white">
-                                            <p class="mb-2"><strong>Payment Proof</strong></p>
+                                            @if ($order->payment_proof != null)
+                                                <p class="mb-2"><strong>Payment Proof</strong></p>
 
-                                            <a href="{{ asset('public/uploads/payment_proof/' . $order->payment_proof) }}"
-                                                target="_blank">
-
-                                                <img src="{{ asset('public/uploads/payment_proof/' . $order->payment_proof) }}"
-                                                    class="img-fluid rounded shadow"
-                                                    style="max-height:80px; object-fit:cover;">
-
-                                            </a>
-
-                                            <div class="mt-2">
                                                 <a href="{{ asset('public/uploads/payment_proof/' . $order->payment_proof) }}"
-                                                    class="btn btn-sm btn-outline-success" target="_blank">
-                                                    <i class="las la-download"></i> Download
+                                                    target="_blank">
+
+                                                    <img src="{{ asset('public/uploads/payment_proof/' . $order->payment_proof) }}"
+                                                        class="img-fluid rounded shadow"
+                                                        style="max-height:80px; object-fit:cover;">
+
                                                 </a>
-                                            </div>
+
+                                                <div class="mt-2">
+                                                    <a href="{{ asset('public/uploads/payment_proof/' . $order->payment_proof) }}"
+                                                        class="btn btn-sm btn-outline-success" target="_blank">
+                                                        <i class="las la-download"></i> Download
+                                                    </a>
+                                                </div>
+                                            @else
+                                                <p class="mb-2"><strong>Payment Mode</strong></p>
+                                                <span class="badge badge-inline badge-success px-3 py-2 fs-14">
+                                                    <i class="las la-money-bill-wave"></i> Cash Payment Received
+                                                </span>
+                                            @endif
                                         </div>
                                     </div>
 
