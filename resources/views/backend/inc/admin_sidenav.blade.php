@@ -355,7 +355,7 @@
                                                 ->where('verification_info', '!=', null)
                                                 ->count();
                                         @endphp
-                                        <a href="{{ route('sellers.index') }}" class="aiz-side-nav-link">
+                                        <a href="{{ route('sellers.index') }}" class="aiz-side-nav-link {{ areActiveRoutes(['sellers.index', 'sellers.create', 'sellers.edit', 'sellers.bulk_upload', 'sellers.profile', 'sellers.show_verification_request']) }}">
                                             <span class="aiz-side-nav-text">{{ translate('All Seller') }}</span>
                                             @if ($sellers > 0)<span
                                                     class="badge badge-info">{{ $sellers }}</span> @endif
@@ -391,7 +391,7 @@
                                 </li>
 
                                 <li class="aiz-side-nav-item">
-                                    <a class="aiz-side-nav-link" href="{{ route('sellers.stock') }}">
+                                    <a class="aiz-side-nav-link {{ areActiveRoutes(['sellers.stock', 'sellers.stock.detail']) }}" href="{{ route('sellers.stock') }}">
                                         <span class="aiz-side-nav-text">{{ translate('Seller Stock') }}</span>
                                     </a>
                                 </li>

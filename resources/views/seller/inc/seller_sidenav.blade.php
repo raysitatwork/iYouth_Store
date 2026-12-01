@@ -82,7 +82,7 @@
                         </li>
                         <li class="aiz-side-nav-item">
                             <a href="{{ route('seller.my-purchases') }}"
-                                class="aiz-side-nav-link {{ areActiveRoutes(['seller.my-purchases']) }}">
+                                class="aiz-side-nav-link {{ areActiveRoutes(['seller.my-purchases', 'seller.my-purchases.show']) }}">
                                 <span class="aiz-side-nav-text">{{ translate('My Purchases') }}</span>
                             </a>
                         </li>
