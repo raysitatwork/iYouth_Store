@@ -45,8 +45,6 @@ class RouteServiceProvider extends ServiceProvider
 
     $this->mapSellerRoutes();
 
-    $this->mapAffiliateRoutes();
-
     $this->mapClubPointsRoutes();
 
     $this->mapOfflinePaymentRoutes();
@@ -54,8 +52,6 @@ class RouteServiceProvider extends ServiceProvider
     $this->mapPosRoutes();
 
     $this->mapSellerPackageRoutes();
-
-    $this->mapAuctionRoutes();
 
     $this->mapWebRoutes();
 
@@ -88,12 +84,6 @@ class RouteServiceProvider extends ServiceProvider
    *
    * @return void
    */
-  protected function mapAuctionRoutes()
-  {
-    Route::middleware('web')
-       ->namespace($this->namespace)
-       ->group(base_path('routes/auction.php'));
-  }
 
   /**
    * Define the "seller package" routes for the application.
@@ -116,12 +106,6 @@ class RouteServiceProvider extends ServiceProvider
    *
    * @return void
    */
-  protected function mapAffiliateRoutes()
-  {
-    Route::middleware('web')
-       ->namespace($this->namespace)
-       ->group(base_path('routes/affiliate.php'));
-  }
 
   /**
    * Define the "offline payment" routes for the application.
@@ -154,12 +138,7 @@ class RouteServiceProvider extends ServiceProvider
    *
    * @return void
    */
-  protected function mapClubPointsRoutes()
-  {
-    Route::middleware('web')
-       ->namespace($this->namespace)
-       ->group(base_path('routes/club_points.php'));
-  }
+
 
   /**
    * Define the "OTP System" routes for the application.
