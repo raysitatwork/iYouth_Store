@@ -114,7 +114,9 @@ class AddressController extends Controller
         $address->longitude     = $request->longitude;
         $address->latitude      = $request->latitude;
         $address->postal_code   = $request->postal_code;
-        $address->phone         = $request->phone;
+        $cleanPhone = substr(preg_replace('/\D/', '', $request->phone), -10);
+        $countryCode = $request->filled('country_code') ? ltrim($request->country_code, '+') : '91';
+        $address->phone         = '+' . $countryCode . $cleanPhone;
         $address->save();
         flash(translate('Address info updated successfully'))->success();
         return back();

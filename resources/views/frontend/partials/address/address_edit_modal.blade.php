@@ -136,9 +136,30 @@
                 <label>{{ translate('Phone')}}</label>
             </div>
             <div class="col-md-10">
-                <input type="text" class="form-control mb-3 rounded-0" placeholder="{{ translate('+880')}}" value="{{ $address_data->phone }}" name="phone" value=""  maxlength="10"
-            minlength="10" required>
+                <input type="tel" id="edit-phone-code" class="form-control mb-3 rounded-0" maxlength="10" minlength="10" placeholder="" name="phone" value="{{ substr(preg_replace('/\D/', '', $address_data->phone), -10) }}" autocomplete="off" required>
+                <input type="hidden" name="country_code" id="edit-country-code" value="91">
             </div>
+            <script>
+                (function() {
+                    var input = document.querySelector("#edit-phone-code");
+                    if (input && typeof window.intlTelInput === 'function') {
+                        var iti = window.intlTelInput(input, {
+                            separateDialCode: true,
+                            initialCountry: "in",
+                            formatOnDisplay: false,
+                            utilsScript: "{{ static_asset('assets/js/intlTelutils.js') }}"
+                        });
+                        var countryData = iti.getSelectedCountryData();
+                        if (countryData && countryData.dialCode) {
+                            document.getElementById('edit-country-code').value = countryData.dialCode;
+                        }
+                        input.addEventListener("countrychange", function() {
+                            var data = iti.getSelectedCountryData();
+                            document.getElementById('edit-country-code').value = data.dialCode;
+                        });
+                    }
+                })();
+            </script>
         </div>
 
         <!-- Save button -->

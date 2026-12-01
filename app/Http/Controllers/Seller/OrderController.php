@@ -98,29 +98,29 @@ class OrderController extends Controller
                     ->get();
 
                 // Deduct stock only when delivered
-                if ($request->status == 'delivered') {
+                // if ($request->status == 'delivered') {
 
-                    foreach ($orderDetails as $detail) {
+                //     foreach ($orderDetails as $detail) {
 
-                        // Prevent duplicate stock deduction
-                        if ($detail->delivery_status == 'delivered') {
-                            continue;
-                        }
+                //         // Prevent duplicate stock deduction
+                //         if ($detail->delivery_status == 'delivered') {
+                //             continue;
+                //         }
 
-                        $sellerProduct = SellerProduct::where('product_id', $detail->product_id)
-                            ->where('seller_id', $authUser->id)
-                            ->lockForUpdate()
-                            ->first();
+                //         $sellerProduct = SellerProduct::where('product_id', $detail->product_id)
+                //             ->where('seller_id', $authUser->id)
+                //             ->lockForUpdate()
+                //             ->first();
 
-                        if (!$sellerProduct) {
-                            throw new \Exception(
-                                "Seller product not found: " . $detail->product_id
-                            );
-                        }
+                //         if (!$sellerProduct) {
+                //             throw new \Exception(
+                //                 "Seller product not found: " . $detail->product_id
+                //             );
+                //         }
 
-                        $sellerProduct->decrement('stock', $detail->quantity);
-                    }
-                }
+                //         $sellerProduct->decrement('stock', $detail->quantity);
+                //     }
+                // }
 
                 $order->delivery_viewed = '0';
                 $order->delivery_status = $request->status;
@@ -578,6 +578,15 @@ class OrderController extends Controller
 
             foreach ($orderDetails as $detail) {
                 if (in_array($detail->id, $selectedDetailIds)) {
+
+                    $sellerProduct = SellerProduct::where('product_id', $detail->product_id)
+                        ->where('seller_id', Auth::id())
+                        ->lockForUpdate()
+                        ->first();
+
+                    if ($sellerProduct) {
+                        $sellerProduct->decrement('stock', $detail->quantity);
+                    }
 
                     $detail->delivery_status = 'confirmed';
                     $detail->save();
