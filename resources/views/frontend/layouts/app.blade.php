@@ -527,13 +527,6 @@ class="whatsapp_button
                 AIZ.plugins.slickCarousel();
             });
 
-            $.post('{{ route('home.section.auction_products') }}', {
-                _token: '{{ csrf_token() }}'
-            }, function(data) {
-                $('#auction_products').html(data);
-                AIZ.plugins.slickCarousel();
-            });
-
             var isPreorderEnabled = @json(addon_is_activated('preorder'));
 
             if (isPreorderEnabled) {

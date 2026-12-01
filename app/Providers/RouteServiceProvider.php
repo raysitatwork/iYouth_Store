@@ -45,8 +45,6 @@ class RouteServiceProvider extends ServiceProvider
 
     $this->mapSellerRoutes();
 
-    $this->mapClubPointsRoutes();
-
     $this->mapOfflinePaymentRoutes();
 
     $this->mapPosRoutes();
