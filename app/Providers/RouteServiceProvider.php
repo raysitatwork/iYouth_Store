@@ -40,9 +40,6 @@ class RouteServiceProvider extends ServiceProvider
    */
   public function map()
   {
-    $this->mapApiRoutes();
-
-    $this->mapApiSellerRoutes();
 
     $this->mapAdminRoutes();
 
@@ -50,26 +47,15 @@ class RouteServiceProvider extends ServiceProvider
 
     $this->mapAffiliateRoutes();
 
-    $this->mapRefundRoutes();
-
     $this->mapClubPointsRoutes();
 
-    $this->mapOtpRoutes();
-
     $this->mapOfflinePaymentRoutes();
-
 
     $this->mapPosRoutes();
 
     $this->mapSellerPackageRoutes();
 
-    $this->mapDeliveryBoyRoutes();
-
     $this->mapAuctionRoutes();
-
-    $this->mapWholesaleRoutes();
-
-    $this->mapPreorderRoutes();
 
     $this->mapWebRoutes();
 
@@ -85,12 +71,6 @@ class RouteServiceProvider extends ServiceProvider
    *
    * @return void
    */
-  protected function mapWholesaleRoutes()
-  {
-    Route::middleware('web')
-       ->namespace($this->namespace)
-       ->group(base_path('routes/wholesale.php'));
-  }
 
   /**
    * Define the "delivery boy" routes for the application.
@@ -99,12 +79,7 @@ class RouteServiceProvider extends ServiceProvider
    *
    * @return void
    */
-  protected function mapDeliveryBoyRoutes()
-  {
-    Route::middleware('web')
-       ->namespace($this->namespace)
-       ->group(base_path('routes/delivery_boy.php'));
-  }
+
 
     /**
    * Define the "auction" routes for the application.
@@ -171,12 +146,6 @@ class RouteServiceProvider extends ServiceProvider
    *
    * @return void
    */
-  protected function mapRefundRoutes()
-  {
-    Route::middleware('web')
-       ->namespace($this->namespace)
-       ->group(base_path('routes/refund_request.php'));
-  }
 
   /**
    * Define the "club points" routes for the application.
@@ -199,12 +168,6 @@ class RouteServiceProvider extends ServiceProvider
    *
    * @return void
    */
-  protected function mapOtpRoutes()
-  {
-    Route::middleware('web')
-       ->namespace($this->namespace)
-       ->group(base_path('routes/otp.php'));
-  }
 
   /**
    * Define the "POS System" routes for the application.
@@ -297,12 +260,6 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function mapPreorderRoutes()
-    {
-        Route::middleware('web')
-            ->namespace($this->namespace)
-            ->group(base_path('routes/preorder.php'));
-    }
 
   /**
    * Define the "api" routes for the application.
@@ -311,13 +268,7 @@ class RouteServiceProvider extends ServiceProvider
    *
    * @return void
    */
-  protected function mapApiSellerRoutes()
-  {
-    Route::prefix('api')
-       ->middleware('api')
-       ->namespace($this->namespace)
-       ->group(base_path('routes/api_seller.php'));
-  }
+
 
   /**
    * Define the "api" routes for the application.
@@ -326,15 +277,6 @@ class RouteServiceProvider extends ServiceProvider
    *
    * @return void
    */
-  protected function mapApiRoutes()
-  {
-    Route::prefix('api')
-       ->middleware('api')
-       ->namespace($this->namespace)
-       ->group(base_path('routes/api.php'));
-  }
-
-
 
   /**
      * Configure the rate limiters for the application.
