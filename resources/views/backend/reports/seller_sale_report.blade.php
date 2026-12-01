@@ -43,13 +43,7 @@
                                     <td>{{ $seller->user->name }}</td>
                                     <td>{{ $seller->name != null ? $seller->name : '--' }}</td>
                                     <td>
-                                        @php
-                                            $num_of_sale = 0;
-                                            foreach ($seller->user->products as $key => $product) {
-                                                $num_of_sale += $product->num_of_sale;
-                                            }
-                                        @endphp
-                                        {{ $num_of_sale }}
+                                        {{ \App\Models\OrderDetail::where('seller_id', $seller->user->id)->where('delivery_status', '!=', 'cancelled')->sum('quantity') }}
                                     </td>
                                     <td>
                                         {{ single_price(\App\Models\OrderDetail::where('seller_id', $seller->user->id)->where('delivery_status', '!=', 'cancelled')->sum('price')) }}
