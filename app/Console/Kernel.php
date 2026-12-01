@@ -28,6 +28,10 @@ class Kernel extends ConsoleKernel
         $schedule->command('orders:cascade-timeouts')
             ->everyMinute()
             ->withoutOverlapping();
+
+        $schedule->command('queue:work --stop-when-empty')
+            ->everyMinute()
+            ->withoutOverlapping();
     }
 
     /**
