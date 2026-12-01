@@ -12,7 +12,6 @@ use App\Models\User;
 use App\Models\EmailTemplate;
 use App\Rules\Recaptcha;
 use Illuminate\Validation\Rule;
-use App\Utility\SmsUtility;
 use Mail;
 
 class ForgotPasswordController extends Controller
@@ -90,7 +89,6 @@ class ForgotPasswordController extends Controller
                 $user->verification_code = rand(100000, 999999);
                 $user->verification_code_sent_at = now();
                 $user->save();
-                SmsUtility::password_reset($user);
                 return view('otp_systems.frontend.auth.' . get_setting('authentication_layout_select') . '.reset_with_phone');
             } else {
                 flash(translate('No account exists with this phone number'))->error();

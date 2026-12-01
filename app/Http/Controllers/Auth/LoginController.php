@@ -52,7 +52,7 @@ class LoginController extends Controller
      * @return \Illuminate\Http\Response
      */
 
-      public function handle_demo_login()
+    public function handle_demo_login()
     {
         return view('frontend.handle_demo_login');
     }
@@ -273,7 +273,10 @@ class LoginController extends Controller
     protected function credentials(Request $request)
     {
         if ($request->get('phone') != null) {
-            return ['phone' => $request->get('phone'), 'password' => $request->get('password')];
+            return [
+                'phone' => '+' . $request->country_code . $request->get('phone'),
+                'password' => $request->get('password')
+            ];
         } elseif ($request->get('email') != null) {
             return $request->only($this->username(), 'password');
         }

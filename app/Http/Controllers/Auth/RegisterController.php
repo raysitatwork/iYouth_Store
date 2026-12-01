@@ -144,14 +144,14 @@ class RegisterController extends Controller
             if (User::where('email', $request->email)->first() != null) {
                 flash(translate('Email already exists.'));
                 if (get_setting('customer_registration_verify') == 1) {
-                    return route('registration.verification');
+                    return redirect()->route('registration.verification');
                 }
                 return back();
             }
         } elseif (User::where('phone', '+' . $request->country_code . $request->phone)->first() != null) {
             flash(translate('Phone already exists.'));
             if (get_setting('customer_registration_verify') == 1) {
-                return route('registration.verification');
+                return redirect()->route('registration.verification');
             }
             return back();
         }
@@ -214,6 +214,6 @@ class RegisterController extends Controller
         // return $this->registered($request, $user)
         //     ?: redirect($this->redirectPath());
 
-        return redirect('/email/verify');
+        return redirect()->route('registration.verification');
     }
 }

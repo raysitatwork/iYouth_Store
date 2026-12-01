@@ -23,7 +23,6 @@ use App\Models\OutOfStockRequest;
 use App\Models\Shop;
 use App\Utility\NotificationUtility;
 use CoreComponentRepository;
-use App\Utility\SmsUtility;
 use Illuminate\Support\Facades\Route;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Notification;
@@ -293,7 +292,7 @@ class OrderController extends Controller
             $order->seller_id = null;
             $order->status = 'pending_acceptance';
             $order->shipping_address = $combined_order->shipping_address;
-            $order->payment_type = $request->payment_option;
+            $order->payment_type = 'cash_on_delivery';
             $order->delivery_viewed = 0;
             $order->payment_status_viewed = 0;
             $order->code = date('Ymd-His') . rand(10, 99);
@@ -595,60 +594,12 @@ class OrderController extends Controller
             NotificationUtility::sendFirebaseNotification($request);
         }
 
-
-        if (addon_is_activated('otp_system') && SmsTemplate::where('identifier', 'payment_status_change')->first()->status == 1) {
-            try {
-                SmsUtility::payment_status_change(json_decode($order->shipping_address)->phone, $order);
-            } catch (\Exception $e) {
-            }
-        }
         return 1;
     }
 
     public function assign_delivery_boy(Request $request)
     {
-        if (addon_is_activated('delivery_boy')) {
-
-            $order = Order::findOrFail($request->order_id);
-            $order->assign_delivery_boy = $request->delivery_boy;
-            $order->delivery_history_date = date("Y-m-d H:i:s");
-            $order->save();
-
-            $delivery_history = \App\Models\DeliveryHistory::where('order_id', $order->id)
-                ->where('delivery_status', $order->delivery_status)
-                ->first();
-
-            if (empty($delivery_history)) {
-                $delivery_history = new \App\Models\DeliveryHistory;
-
-                $delivery_history->order_id = $order->id;
-                $delivery_history->delivery_status = $order->delivery_status;
-                $delivery_history->payment_type = $order->payment_type;
-            }
-            $delivery_history->delivery_boy_id = $request->delivery_boy;
-
-            $delivery_history->save();
-
-            if (config('services.MAIL_FROM_ADDRESS') != null && get_setting('delivery_boy_mail_notification') == '1') {
-                $array['view'] = 'emails.invoice';
-                $array['subject'] = translate('You are assigned to delivery an order. Order code') . ' - ' . $order->code;
-                $array['from'] = config('services.MAIL_FROM_ADDRESS');
-                $array['order'] = $order;
-
-                try {
-                    Mail::to($order->delivery_boy->email)->queue(new InvoiceEmailManager($array));
-                } catch (\Exception $e) {
-                }
-            }
-
-            if (addon_is_activated('otp_system') && SmsTemplate::where('identifier', 'assign_delivery_boy')->first()->status == 1) {
-                try {
-                    SmsUtility::assign_delivery_boy($order->delivery_boy->phone, $order->code);
-                } catch (\Exception $e) {
-                }
-            }
-        }
-
+  
         return 1;
     }
 
