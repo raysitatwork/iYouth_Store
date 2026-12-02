@@ -73,6 +73,7 @@
         'FILESYSTEM_DRIVER' => env('FILESYSTEM_DRIVER', 'local'),
         'APP_NAME' => env('APP_NAME', 'Laravel'),
         'MAIL_FROM_ADDRESS' => env('MAIL_FROM_ADDRESS', 'support@youthstore.in'),
+        'MAIL_USERNAME' => env('MAIL_USERNAME', 'support@youthstore.in'),
         'MAIL_FROM_NAME' => env('MAIL_FROM_NAME', 'support@iyouthstore.in'),
         'CAPTCHA_KEY' => env('CAPTCHA_KEY', '6Lf0g8YlAAAAAHz1k7r3J4z'),
         'RECAPTCHA_SECRET_KEY' => env('RECAPTCHA_SECRET_KEY', '6Lf0g8YlAAAAAHz1k7r3J4z'),

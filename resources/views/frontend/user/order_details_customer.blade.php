@@ -387,16 +387,7 @@
             if (type == 'online') {
                 $("#payment_select_type_modal_cancel").click();
                 online_payment();
-            } else if (type == 'offline') {
-                $("#payment_select_type_modal_cancel").click();
-                $.post('{{ route('offline_order_re_payment_modal') }}', {
-                    _token: '{{ csrf_token() }}',
-                    order_id: '{{ $order->id }}'
-                }, function(data) {
-                    $('#offline_order_re_payment_modal_body').html(data);
-                    $('#offline_order_re_payment_modal').modal('show');
-                });
-            }
+            } 
         }
 
         function online_payment() {

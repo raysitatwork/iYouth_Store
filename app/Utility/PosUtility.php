@@ -356,7 +356,7 @@ class PosUtility
 
                     $array['view']      = 'emails.invoice';
                     $array['subject']   = 'Your order has been placed - ' . $order->code;
-                    $array['from']      = env('MAIL_USERNAME');
+                    $array['from']      = config('services.MAIL_USERNAME');
                     $array['order']     = $order;
 
                     $admin_products = array();
@@ -383,7 +383,7 @@ class PosUtility
                     }
 
                     //sends email to customer with the invoice pdf attached
-                    if (env('MAIL_USERNAME') != null) {
+                    if (config('services.MAIL_USERNAME') != null) {
                         try {
                             Mail::to($shippingInfo['email'])->queue(new InvoiceEmailManager($array));
                             Mail::to(User::where('user_type', 'admin')->first()->email)->queue(new InvoiceEmailManager($array));

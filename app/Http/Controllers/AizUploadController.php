@@ -328,20 +328,45 @@ class AizUploadController extends Controller
 
     public function get_preview_files(Request $request)
     {
-        // Validate IDs: only comma-separated positive integers
+        // Validate IDs: only positive integers separated by commas
         $request->validate([
-            'ids' => ['required', 'string', 'regex:/^[1-9][0-9]*(,[1-9][0-9]*)*$/']
+            'ids' => [
+                'required',
+                'string',
+                'max:2000',
+                'regex:/\A[1-9][0-9]*(,[1-9][0-9]*)*\z/'
+            ]
         ]);
 
-        // Convert IDs into integers
-        $ids = array_map('intval', explode(',', $request->ids));
+        // Convert IDs into array
+        $ids = explode(',', $request->input('ids'));
 
-        // Fetch files and preserve the requested order
-        $files = Upload::whereIn('id', $ids)
-            ->orderByRaw(
-                'FIELD(id, ' . implode(',', array_fill(0, count($ids), '?')) . ')',
-                $ids
-            )
+        // Maximum 100 IDs allowed
+        if (count($ids) > 100) {
+            return response()->json([
+                'error' => 'Maximum 100 file IDs are allowed.'
+            ], 422);
+        }
+
+        // Convert IDs to integers
+        $ids = array_map('intval', $ids);
+
+        // Remove duplicate IDs
+        $ids = array_values(array_unique($ids));
+
+        // Fetch files
+        $query = Upload::whereIn('id', $ids);
+
+        // Sellers can access only their own files
+        if (auth()->user()->user_type == 'seller') {
+            $query->where('user_id', auth()->id());
+        }
+
+        // Preserve requested ID order using parameter binding
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+
+        $files = $query
+            ->orderByRaw("FIELD(id, $placeholders)", $ids)
             ->get();
 
         $new_file_array = [];
@@ -356,9 +381,8 @@ class AizUploadController extends Controller
             $new_file_array[] = $file;
         }
 
-        return $new_file_array;
+        return response()->json($new_file_array);
     }
-
 
     public function all_file()
     {

@@ -13,6 +13,8 @@ use Auth;
 use App\Utility\CartUtility;
 use Session;
 use Cookie;
+use App\Models\Shop;
+use App\Models\SellerProduct;
 
 class CartController extends Controller
 {
@@ -56,107 +58,308 @@ class CartController extends Controller
         return view('auction.frontend.addToCartAuction', compact('product'));
     }
 
+    // public function addToCart(Request $request)
+    // {
+    //     $authUser = auth()->user();
+    //     if ($authUser != null) {
+    //         $user_id = $authUser->id;
+    //         $data['user_id'] = $user_id;
+    //         $carts = Cart::where('user_id', $user_id)->get();
+    //     } else {
+    //         if ($request->session()->get('temp_user_id')) {
+    //             $temp_user_id = $request->session()->get('temp_user_id');
+    //         } else {
+    //             $temp_user_id = bin2hex(random_bytes(10));
+    //             $request->session()->put('temp_user_id', $temp_user_id);
+    //         }
+    //         $data['temp_user_id'] = $temp_user_id;
+    //         $carts = Cart::where('temp_user_id', $temp_user_id)->get();
+    //     }
+
+    //     $check_auction_in_cart = CartUtility::check_auction_in_cart($carts);
+    //     $product = Product::find($request->id);
+    //     $carts = array();
+
+    //     if ($check_auction_in_cart && $product->auction_product == 0) {
+    //         return array(
+    //             'status' => 0,
+    //             'cart_count' => count($carts),
+    //             'modal_view' => view('frontend.partials.cart.removeAuctionProductFromCart')->render(),
+    //             'nav_cart_view' => view('frontend.partials.cart.cart')->render(),
+    //         );
+    //     }
+
+    //     $quantity = $request['quantity'];
+
+    //     if ($quantity < $product->min_qty) {
+    //         return array(
+    //             'status' => 0,
+    //             'cart_count' => count($carts),
+    //             'modal_view' => view('frontend.partials.minQtyNotSatisfied', ['min_qty' => $product->min_qty])->render(),
+    //             'nav_cart_view' => view('frontend.partials.cart.cart')->render(),
+    //         );
+    //     }
+
+    //     //check the color enabled or disabled for the product
+    //     $str = CartUtility::create_cart_variant($product, $request->all());
+    //     $product_stock = $product->stocks->where('variant', $str)->first();
+
+    //     if ($authUser != null) {
+    //         $user_id = $authUser->id;
+    //         $cart = Cart::firstOrNew([
+    //             'variation' => $str,
+    //             'user_id' => $user_id,
+    //             'product_id' => $request['id']
+    //         ]);
+    //     } else {
+    //         $temp_user_id = $request->session()->get('temp_user_id');
+    //         $cart = Cart::firstOrNew([
+    //             'variation' => $str,
+    //             'temp_user_id' => $temp_user_id,
+    //             'product_id' => $request['id']
+    //         ]);
+    //     }
+
+    //     if ($cart->exists && $product->digital == 0) {
+    //         if ($product->auction_product == 1 && ($cart->product_id == $product->id)) {
+    //             return array(
+    //                 'status' => 0,
+    //                 'cart_count' => count($carts),
+    //                 'modal_view' => view('frontend.partials.cart.auctionProductAlredayAddedCart')->render(),
+    //                 'nav_cart_view' => view('frontend.partials.cart.cart')->render(),
+    //             );
+    //         }
+    //         // if ($product_stock->qty < $cart->quantity + $request['quantity']) {
+    //         //     return array(
+    //         //         'status' => 0,
+    //         //         'cart_count' => count($carts),
+    //         //         'modal_view' => view('frontend.partials.outOfStockCart')->render(),
+    //         //         'nav_cart_view' => view('frontend.partials.cart.cart')->render(),
+    //         //     );
+    //         // }
+
+    //         $quantity = $cart->quantity + $request['quantity'];
+    //     }
+
+    //     $price = CartUtility::get_price($product, $product_stock, $request->quantity);
+    //     $tax = CartUtility::tax_calculation($product, $price);
+
+    //     CartUtility::save_cart_data($cart, $product, $price, $tax, $quantity);
+
+    //     if ($authUser != null) {
+    //         $user_id = $authUser->id;
+    //         $carts = Cart::where('user_id', $user_id)->get();
+    //     } else {
+    //         $temp_user_id = $request->session()->get('temp_user_id');
+    //         $carts = Cart::where('temp_user_id', $temp_user_id)->get();
+    //     }
+
+    //     return array(
+    //         'status' => 1,
+    //         'cart_count' => count($carts),
+    //         'modal_view' => view('frontend.partials.cart.addedToCart', compact('product', 'cart'))->render(),
+    //         'nav_cart_view' => view('frontend.partials.cart.cart')->render(),
+    //     );
+    // }
+
+
+
+
+
+    private function hasNearbySellerStock($productId, $requestedQty)
+    {
+        $lat = session('user_latitude');
+        $lng = session('user_longitude');
+
+        // If location is not selected, defer validation to checkout.
+        if ($lat === null || $lng === null) {
+            return null;
+        }
+
+        $nearbySellers = Shop::selectRaw("
+        shops.*,
+        (
+            6371 * acos(
+                LEAST(1, GREATEST(-1,
+                    cos(radians(?)) *
+                    cos(radians(latitude)) *
+                    cos(radians(longitude) - radians(?)) +
+                    sin(radians(?)) *
+                    sin(radians(latitude))
+                ))
+            )
+        ) AS distance
+    ", [$lat, $lng, $lat])
+            ->where('registration_approval', 1)
+            ->where('verification_status', 1)
+            ->whereNotNull('latitude')
+            ->whereNotNull('longitude')
+            ->having('distance', '<=', 20)
+            ->orderBy('distance', 'asc')
+            ->get();
+
+        foreach ($nearbySellers as $seller) {
+
+            $sellerProduct = SellerProduct::where('product_id', $productId)
+                ->where('seller_id', $seller->user_id)
+                ->first();
+
+            if ($sellerProduct && $sellerProduct->stock >= $requestedQty) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+
+
+
     public function addToCart(Request $request)
     {
         $authUser = auth()->user();
-        if($authUser != null) {
+
+        if ($authUser != null) {
             $user_id = $authUser->id;
             $data['user_id'] = $user_id;
             $carts = Cart::where('user_id', $user_id)->get();
         } else {
-            if($request->session()->get('temp_user_id')) {
+            if ($request->session()->get('temp_user_id')) {
                 $temp_user_id = $request->session()->get('temp_user_id');
             } else {
                 $temp_user_id = bin2hex(random_bytes(10));
                 $request->session()->put('temp_user_id', $temp_user_id);
             }
+
             $data['temp_user_id'] = $temp_user_id;
             $carts = Cart::where('temp_user_id', $temp_user_id)->get();
         }
 
         $check_auction_in_cart = CartUtility::check_auction_in_cart($carts);
-        $product = Product::find($request->id);
-        $carts = array();
 
-        if($check_auction_in_cart && $product->auction_product == 0) {
-            return array(
+        $product = Product::find($request->id);
+
+        if (!$product) {
+            return [
+                'status' => 0,
+                'cart_count' => count($carts),
+                'modal_view' => 'Product not found',
+                'nav_cart_view' => view('frontend.partials.cart.cart')->render(),
+            ];
+        }
+
+        $carts = [];
+
+        if ($check_auction_in_cart && $product->auction_product == 0) {
+            return [
                 'status' => 0,
                 'cart_count' => count($carts),
                 'modal_view' => view('frontend.partials.cart.removeAuctionProductFromCart')->render(),
                 'nav_cart_view' => view('frontend.partials.cart.cart')->render(),
-            );
+            ];
         }
 
-        $quantity = $request['quantity'];
+        $requestedQty = (int) $request->quantity;
 
-        if ($quantity < $product->min_qty) {
-            return array(
+        if ($requestedQty < $product->min_qty || $requestedQty < 1) {
+            return [
                 'status' => 0,
                 'cart_count' => count($carts),
-                'modal_view' => view('frontend.partials.minQtyNotSatisfied', ['min_qty' => $product->min_qty])->render(),
+                'modal_view' => view('frontend.partials.minQtyNotSatisfied', [
+                    'min_qty' => $product->min_qty
+                ])->render(),
                 'nav_cart_view' => view('frontend.partials.cart.cart')->render(),
-            );
+            ];
         }
 
-        //check the color enabled or disabled for the product
+        // Create product variation
         $str = CartUtility::create_cart_variant($product, $request->all());
+
         $product_stock = $product->stocks->where('variant', $str)->first();
 
-        if($authUser != null) {
-            $user_id = $authUser->id;
+        if ($authUser != null) {
             $cart = Cart::firstOrNew([
                 'variation' => $str,
-                'user_id' => $user_id,
-                'product_id' => $request['id']
+                'user_id' => $authUser->id,
+                'product_id' => $request->id
             ]);
         } else {
-            $temp_user_id = $request->session()->get('temp_user_id');
             $cart = Cart::firstOrNew([
                 'variation' => $str,
-                'temp_user_id' => $temp_user_id,
-                'product_id' => $request['id']
+                'temp_user_id' => $request->session()->get('temp_user_id'),
+                'product_id' => $request->id
             ]);
         }
 
         if ($cart->exists && $product->digital == 0) {
-            if ($product->auction_product == 1 && ($cart->product_id == $product->id)) {
-                return array(
+
+            if ($product->auction_product == 1) {
+                return [
                     'status' => 0,
-                    'cart_count' => count($carts),
+                    'cart_count' => 0,
                     'modal_view' => view('frontend.partials.cart.auctionProductAlredayAddedCart')->render(),
                     'nav_cart_view' => view('frontend.partials.cart.cart')->render(),
-                );
+                ];
             }
-            // if ($product_stock->qty < $cart->quantity + $request['quantity']) {
-            //     return array(
-            //         'status' => 0,
-            //         'cart_count' => count($carts),
-            //         'modal_view' => view('frontend.partials.outOfStockCart')->render(),
-            //         'nav_cart_view' => view('frontend.partials.cart.cart')->render(),
-            //     );
-            // }
-            $quantity = $cart->quantity + $request['quantity'];
+
+            $quantity = $cart->quantity + $requestedQty;
+        } else {
+            $quantity = $requestedQty;
         }
 
-        $price = CartUtility::get_price($product, $product_stock, $request->quantity);
+        // Check nearby seller stock
+        if ($product->digital == 0) {
+
+            $hasStock = $this->hasNearbySellerStock(
+                $product->id,
+                $quantity
+            );
+
+            if ($hasStock === false) {
+                return [
+                    'status' => 0,
+                    'cart_count' => 0,
+                    'modal_view' => view('frontend.partials.outOfStockCart')->render(),
+                    'nav_cart_view' => view('frontend.partials.cart.cart')->render(),
+                ];
+            }
+        }
+
+        // Calculate price and tax
+        $price = CartUtility::get_price(
+            $product,
+            $product_stock,
+            $requestedQty
+        );
+
         $tax = CartUtility::tax_calculation($product, $price);
 
-        CartUtility::save_cart_data($cart, $product, $price, $tax, $quantity);
+        CartUtility::save_cart_data(
+            $cart,
+            $product,
+            $price,
+            $tax,
+            $quantity
+        );
 
-        if($authUser != null) {
-            $user_id = $authUser->id;
-            $carts = Cart::where('user_id', $user_id)->get();
+        if ($authUser != null) {
+            $carts = Cart::where('user_id', $authUser->id)->get();
         } else {
-            $temp_user_id = $request->session()->get('temp_user_id');
-            $carts = Cart::where('temp_user_id', $temp_user_id)->get();
+            $carts = Cart::where(
+                'temp_user_id',
+                $request->session()->get('temp_user_id')
+            )->get();
         }
 
-        return array(
+        return [
             'status' => 1,
             'cart_count' => count($carts),
-            'modal_view' => view('frontend.partials.cart.addedToCart', compact('product', 'cart'))->render(),
+            'modal_view' => view(
+                'frontend.partials.cart.addedToCart',
+                compact('product', 'cart')
+            )->render(),
             'nav_cart_view' => view('frontend.partials.cart.cart')->render(),
-        );
+        ];
     }
 
     //removes from Cart
@@ -180,67 +383,230 @@ class CartController extends Controller
     }
 
     //updated the quantity for a cart item
+    // public function updateQuantity(Request $request)
+    // {
+    //     $cartItem = Cart::findOrFail($request->id);
+
+    //     if ($cartItem['id'] == $request->id) {
+    //         $product = Product::find($cartItem['product_id']);
+    //         $product_stock = $product->stocks->where('variant', $cartItem['variation'])->first();
+    //         $quantity = $product_stock->qty;
+    //         $price = $product_stock->price;
+
+    //         //discount calculation
+    //         $discount_applicable = false;
+
+    //         if ($product->discount_start_date == null) {
+    //             $discount_applicable = true;
+    //         } elseif (
+    //             strtotime(date('d-m-Y H:i:s')) >= $product->discount_start_date &&
+    //             strtotime(date('d-m-Y H:i:s')) <= $product->discount_end_date
+    //         ) {
+    //             $discount_applicable = true;
+    //         }
+
+    //         if ($discount_applicable) {
+    //             if ($product->discount_type == 'percent') {
+    //                 $price -= ($price * $product->discount) / 100;
+    //             } elseif ($product->discount_type == 'amount') {
+    //                 $price -= $product->discount;
+    //             }
+    //         }
+
+    //         if ($quantity >= $request->quantity) {
+    //             if ($request->quantity >= $product->min_qty) {
+    //                 $cartItem['quantity'] = $request->quantity;
+    //             }
+    //         }
+
+    //         if ($product->wholesale_product) {
+    //             $wholesalePrice = $product_stock->wholesalePrices->where('min_qty', '<=', $request->quantity)->where('max_qty', '>=', $request->quantity)->first();
+    //             if ($wholesalePrice) {
+    //                 $price = $wholesalePrice->price;
+    //             }
+    //         }
+
+    //         $cartItem['price'] = $price;
+    //         $cartItem->save();
+    //     }
+
+    //     if (auth()->user() != null) {
+    //         $user_id = Auth::user()->id;
+    //         $carts = Cart::where('user_id', $user_id)->get();
+    //     } else {
+    //         $temp_user_id = $request->session()->get('temp_user_id');
+    //         $carts = Cart::where('temp_user_id', $temp_user_id)->get();
+    //     }
+
+    //     return array(
+    //         'cart_count' => count($carts),
+    //         'cart_view' => view('frontend.partials.cart.cart_details', compact('carts'))->render(),
+    //         'nav_cart_view' => view('frontend.partials.cart.cart')->render(),
+    //     );
+    // }
+
+
     public function updateQuantity(Request $request)
     {
         $cartItem = Cart::findOrFail($request->id);
 
-        if ($cartItem['id'] == $request->id) {
-            $product = Product::find($cartItem['product_id']);
-            $product_stock = $product->stocks->where('variant', $cartItem['variation'])->first();
-            $quantity = $product_stock->qty;
-            $price = $product_stock->price;
+        $requestedQty = (int) $request->quantity;
 
-            //discount calculation
-            $discount_applicable = false;
+        $authUser = auth()->user();
 
-            if ($product->discount_start_date == null) {
-                $discount_applicable = true;
-            } elseif (
-                strtotime(date('d-m-Y H:i:s')) >= $product->discount_start_date &&
-                strtotime(date('d-m-Y H:i:s')) <= $product->discount_end_date
-            ) {
-                $discount_applicable = true;
-            }
-
-            if ($discount_applicable) {
-                if ($product->discount_type == 'percent') {
-                    $price -= ($price * $product->discount) / 100;
-                } elseif ($product->discount_type == 'amount') {
-                    $price -= $product->discount;
-                }
-            }
-
-            if ($quantity >= $request->quantity) {
-                if ($request->quantity >= $product->min_qty) {
-                    $cartItem['quantity'] = $request->quantity;
-                }
-            }
-
-            if ($product->wholesale_product) {
-                $wholesalePrice = $product_stock->wholesalePrices->where('min_qty', '<=', $request->quantity)->where('max_qty', '>=', $request->quantity)->first();
-                if ($wholesalePrice) {
-                    $price = $wholesalePrice->price;
-                }
-            }
-
-            $cartItem['price'] = $price;
-            $cartItem->save();
-        }
-
-        if (auth()->user() != null) {
-            $user_id = Auth::user()->id;
-            $carts = Cart::where('user_id', $user_id)->get();
+        // Get current user's cart
+        if ($authUser != null) {
+            $carts = Cart::where('user_id', $authUser->id)->get();
         } else {
             $temp_user_id = $request->session()->get('temp_user_id');
             $carts = Cart::where('temp_user_id', $temp_user_id)->get();
         }
 
-        return array(
+        // Validate quantity
+        if ($requestedQty < 1) {
+            return [
+                'cart_count' => count($carts),
+                'cart_view' => view(
+                    'frontend.partials.cart.cart_details',
+                    compact('carts')
+                )->render(),
+                'nav_cart_view' => view('frontend.partials.cart.cart')->render(),
+            ];
+        }
+
+        // Verify cart ownership
+        if ($authUser != null) {
+            if ($cartItem->user_id != $authUser->id) {
+                abort(403);
+            }
+        } else {
+            if (
+                !$request->session()->get('temp_user_id') ||
+                $cartItem->temp_user_id != $request->session()->get('temp_user_id')
+            ) {
+                abort(403);
+            }
+        }
+
+        $product = Product::find($cartItem->product_id);
+
+        if (!$product) {
+            return [
+                'cart_count' => count($carts),
+                'cart_view' => view(
+                    'frontend.partials.cart.cart_details',
+                    compact('carts')
+                )->render(),
+                'nav_cart_view' => view('frontend.partials.cart.cart')->render(),
+            ];
+        }
+
+        // Check minimum quantity
+        if ($requestedQty < $product->min_qty) {
+            return [
+                'cart_count' => count($carts),
+                'cart_view' => view(
+                    'frontend.partials.cart.cart_details',
+                    compact('carts')
+                )->render(),
+                'nav_cart_view' => view('frontend.partials.cart.cart')->render(),
+            ];
+        }
+
+        // Check nearby seller stock instead of HQ stock
+        if ($product->digital == 0) {
+
+            $hasStock = $this->hasNearbySellerStock(
+                $product->id,
+                $requestedQty
+            );
+
+            if ($hasStock === false) {
+                return [
+                    'cart_count' => count($carts),
+                    'cart_view' => view(
+                        'frontend.partials.cart.cart_details',
+                        compact('carts')
+                    )->render(),
+                    'nav_cart_view' => view('frontend.partials.cart.cart')->render(),
+                ];
+            }
+        }
+
+        $product_stock = $product->stocks
+            ->where('variant', $cartItem->variation)
+            ->first();
+
+        if (!$product_stock) {
+            return [
+                'cart_count' => count($carts),
+                'cart_view' => view(
+                    'frontend.partials.cart.cart_details',
+                    compact('carts')
+                )->render(),
+                'nav_cart_view' => view('frontend.partials.cart.cart')->render(),
+            ];
+        }
+
+        $price = $product_stock->price;
+
+        // Discount calculation
+        $discount_applicable = false;
+
+        if ($product->discount_start_date == null) {
+            $discount_applicable = true;
+        } elseif (
+            strtotime(date('d-m-Y H:i:s')) >= $product->discount_start_date &&
+            strtotime(date('d-m-Y H:i:s')) <= $product->discount_end_date
+        ) {
+            $discount_applicable = true;
+        }
+
+        if ($discount_applicable) {
+            if ($product->discount_type == 'percent') {
+                $price -= ($price * $product->discount) / 100;
+            } elseif ($product->discount_type == 'amount') {
+                $price -= $product->discount;
+            }
+        }
+
+        // Wholesale price calculation
+        if ($product->wholesale_product) {
+            $wholesalePrice = $product_stock->wholesalePrices
+                ->where('min_qty', '<=', $requestedQty)
+                ->where('max_qty', '>=', $requestedQty)
+                ->first();
+
+            if ($wholesalePrice) {
+                $price = $wholesalePrice->price;
+            }
+        }
+
+        // Update cart
+        $cartItem->quantity = $requestedQty;
+        $cartItem->price = $price;
+        $cartItem->save();
+
+        // Refresh cart
+        if ($authUser != null) {
+            $carts = Cart::where('user_id', $authUser->id)->get();
+        } else {
+            $carts = Cart::where(
+                'temp_user_id',
+                $request->session()->get('temp_user_id')
+            )->get();
+        }
+
+        return [
             'cart_count' => count($carts),
-            'cart_view' => view('frontend.partials.cart.cart_details', compact('carts'))->render(),
+            'cart_view' => view(
+                'frontend.partials.cart.cart_details',
+                compact('carts')
+            )->render(),
             'nav_cart_view' => view('frontend.partials.cart.cart')->render(),
-        );
+        ];
     }
+
 
     public function updateCartStatus(Request $request)
     {
@@ -255,7 +621,7 @@ class CartController extends Controller
         }
 
         $coupon_applied = $carts->toQuery()->where('coupon_applied', 1)->first();
-        if($coupon_applied != null){
+        if ($coupon_applied != null) {
             $owner_id = $coupon_applied->owner_id;
             $coupon_code = $coupon_applied->coupon_code;
             $user_carts = $carts->toQuery()->where('owner_id', $owner_id)->get();
@@ -270,8 +636,8 @@ class CartController extends Controller
         }
 
         $carts->toQuery()->update(['status' => 0]);
-        if($product_ids != null){
-            if($coupon_applied != null){
+        if ($product_ids != null) {
+            if ($coupon_applied != null) {
                 $active_user_carts = $user_carts->toQuery()->whereIn('product_id', $product_ids)->get();
                 if (count($active_user_carts) > 0) {
                     $active_user_carts->toQuery()->update(
